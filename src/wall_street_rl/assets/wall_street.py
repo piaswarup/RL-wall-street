@@ -15,7 +15,7 @@ from pathlib import Path
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets import ArticulationCfg
-from isaaclab_isaacsim.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg  # was isaaclab_physx (deprecated)
+from isaaclab_physx.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg  # was isaaclab_physx (deprecated)
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 
 WALL_STREET_USD_PATH = (
