@@ -1,0 +1,139 @@
+{
+  "train_rows_including_repeats": 20670,
+  "validation_ticks": 1800,
+  "validation_mae_deg": 0.5241777452107511,
+  "held_out": {
+    "limited": {
+      "teacher_history": {
+        "ticks": 94,
+        "mae_deg_rear_front": [
+          0.7825192037401832,
+          0.731096268820776
+        ],
+        "p95_deg_rear_front": [
+          3.458415437051745,
+          3.431025281951447
+        ],
+        "max_deg_rear_front": [
+          4.416754386573859,
+          13.30374216149128
+        ],
+        "predicted_load_below_2N_ticks": 23
+      },
+      "student_history": {
+        "ticks": 94,
+        "mae_deg_rear_front": [
+          3.74394908013247,
+          2.1571600873964263
+        ],
+        "p95_deg_rear_front": [
+          8.783774021511697,
+          11.894742736192143
+        ],
+        "max_deg_rear_front": [
+          13.459226002188242,
+          18.78698046113708
+        ],
+        "predicted_load_below_2N_ticks": 22
+      },
+      "repeat_previous": {
+        "ticks": 94,
+        "mae_deg_rear_front": [
+          1.427179523061062,
+          3.324920817786164
+        ],
+        "p95_deg_rear_front": [
+          6.509527325333993,
+          13.081783054461628
+        ],
+        "max_deg_rear_front": [
+          16.144195150495463,
+          33.9368066555858
+        ],
+        "predicted_load_below_2N_ticks": 14
+      },
+      "teacher": {
+        "ticks": 94,
+        "mae_deg_rear_front": [
+          0.0,
+          0.0
+        ],
+        "p95_deg_rear_front": [
+          0.0,
+          0.0
+        ],
+        "max_deg_rear_front": [
+          0.0,
+          0.0
+        ],
+        "predicted_load_below_2N_ticks": 0
+      }
+    },
+    "hz2000": {
+      "teacher_history": {
+        "ticks": 127,
+        "mae_deg_rear_front": [
+          0.04482440540984877,
+          0.41036058302511824
+        ],
+        "p95_deg_rear_front": [
+          0.15617729099118702,
+          1.026943929500817
+        ],
+        "max_deg_rear_front": [
+          0.21879710438874395,
+          22.85385562568002
+        ],
+        "predicted_load_below_2N_ticks": 8
+      },
+      "student_history": {
+        "ticks": 127,
+        "mae_deg_rear_front": [
+          0.26845705529486485,
+          2.0955062002506164
+        ],
+        "p95_deg_rear_front": [
+          0.8649839389319313,
+          13.620299418543416
+        ],
+        "max_deg_rear_front": [
+          0.9613773208842314,
+          23.77481101260786
+        ],
+        "predicted_load_below_2N_ticks": 8
+      },
+      "repeat_previous": {
+        "ticks": 127,
+        "mae_deg_rear_front": [
+          0.9168931420567665,
+          2.4739674885460117
+        ],
+        "p95_deg_rear_front": [
+          3.138444880948264,
+          8.017763720271011
+        ],
+        "max_deg_rear_front": [
+          3.7887477900638795,
+          24.511022519475897
+        ],
+        "predicted_load_below_2N_ticks": 9
+      },
+      "teacher": {
+        "ticks": 127,
+        "mae_deg_rear_front": [
+          0.0,
+          0.0
+        ],
+        "p95_deg_rear_front": [
+          0.0,
+          0.0
+        ],
+        "max_deg_rear_front": [
+          0.0,
+          0.0
+        ],
+        "predicted_load_below_2N_ticks": 0
+      }
+    }
+  }
+}

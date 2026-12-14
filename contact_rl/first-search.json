@@ -1,0 +1,34 @@
+{
+  "base_sha256": "1385b3f0fb229477fdfeade9a4abcd4ff17efc1863c1adfe270182ba173b9c1e",
+  "best": {
+    "name": "g1_2_-1",
+    "seed": 17,
+    "limited": true,
+    "params": [
+      -7.108169178406034e-05,
+      -0.03971192062073133,
+      0.00978159936781965,
+      0.024405243982210403,
+      -0.014762145352673194,
+      -0.04162627709386528,
+      0.008903574242762828,
+      -0.05748433538506207
+    ],
+    "reward": 5.497994952015499,
+    "reached": true,
+    "status": "target_reached_after_mode_violation",
+    "end_deg": 90.08150806999413,
+    "seconds": 0.934,
+    "both": 0.15845824411134904,
+    "floor": 0.8725910064239829,
+    "wall": 0.20985010706638116,
+    "minimum_floor_N": 0.0,
+    "minimum_wall_N": -0.0,
+    "collision": false,
+    "outside_plane": false,
+    "dev": 5.477067610583447
+  },
+  "generations": 4,
+  "floor_N": 5.0,
+  "wall_N": 10.0
+}

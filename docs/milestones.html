@@ -105,6 +105,34 @@
 </table>
 </div>
 
+<h3>Additional Results: Isaac Sim Trials on Unity</h3>
+<p>We tested floor travel and wall height on the earlier 4 kg PhysX chassis. The navigation policy settled at three of six held-out goals. On the 3 m floor command, it finished 0.9 mm past the target but exceeded the speed tolerance during the final 0.75 s. On the 1.30 m wall command, it climbed from 0.712 m to 1.293 m and passed the settling check.</p>
+<p>After training specifically for stationary holds, peak height drift over eight seconds fell from 27.81 mm to 0.73 mm at 0.762 m and from 28.32 mm to 0.82 mm at 1.962 m. Both holds began upright with the motors at trim and no external disturbance. The recordings show separate trials. An uninterrupted approach, flip and climb remains a final goal.</p>
+<figure>
+<video src="assets/videos/analytical-flip.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Analytical controller. The chassis reaches vertical in 0.93 s. Quarter-speed playback. <a href="assets/videos/analytical-flip.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/imitation-flip.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Imitation policy. The network commands the two gimbals and reaches vertical in 0.91 s. Quarter-speed playback. <a href="assets/videos/imitation-flip.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/contact-rl-flip.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Contact-force RL. The flip takes longer as the policy maintains wheel load for more of the transition. Quarter-speed playback. <a href="assets/videos/contact-rl-flip.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/floor-3m.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Floor navigation. The chassis reverses thrust to brake near the 3 m goal. <a href="assets/videos/floor-3m.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/wall-climb.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Wall climb. The robot starts upright and settles near the commanded height of 1.30 m. <a href="assets/videos/wall-climb.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/stationary-wall-hold.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Stationary wall hold. Peak drift stays within 0.82 mm over eight seconds at 1.962 m. <a href="assets/videos/stationary-wall-hold.mp4">Open MP4</a></figcaption>
+</figure>
+
 <h2>Milestone 1 Update (Nov 22)</h2>
 
 <h3>MVP and Stretch Goals</h3>
