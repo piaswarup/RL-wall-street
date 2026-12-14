@@ -103,7 +103,7 @@ def main():
         u = cast("WallClimbEnv", env.unwrapped)  # gym.make is typed as a generic Env
         policy = torch.jit.load(args_cli.policy, map_location=u.device).eval()
         print(f"\n================ evaluation ({u.num_envs} robots per start) ================")
-        print(f"thrust_max = {u.cfg.thrust_max:.1f} N per prop, robot weight = {2.0 * 9.81:.1f} N")
+        print(f"thrust_max = {u.cfg.thrust_max:.1f} N per prop, robot weight = {u._weight:.1f} N")
         for label, mode in (("start on floor", 0), ("start on wall, climbing", 1), ("start on wall, holding", 2)):
             r = run_episodes(env, policy, mode)
             print(

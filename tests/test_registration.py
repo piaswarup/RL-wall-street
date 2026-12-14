@@ -18,6 +18,11 @@ def test_task_registrations():
             "env_cfg_entry_point": "wall_street_rl.tasks.wall_climb_direct.config.wall_street.env_cfg:WallClimbEnvCfg",
             "default_agent": "rsl_rl",
         },
+        "WallStreet-Drive-To-Point-Direct": {
+            "entry_point": "wall_street_rl.tasks.drive_to_point_direct.config.wall_street.env:DriveToPointEnv",
+            "env_cfg_entry_point": "wall_street_rl.tasks.drive_to_point_direct.config.wall_street.env_cfg:DriveToPointEnvCfg",
+            "default_agent": "rsl_rl",
+        },
     }
 
     for task_id, expected_values in expected.items():
