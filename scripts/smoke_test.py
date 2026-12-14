@@ -10,8 +10,11 @@ On the wall, body +x points UP the wall and body -z points INTO the wall.
   4. thrust forward + down on the floor        -> rolls toward the wall on its free wheels
   5. tilt command across +/-180 deg            -> servo takes the short way round
 
+Runs on PhysX (the engine in Isaac Sim) by default; --engine newton_mjwarp runs the same checks on Newton, the
+engine used for Isaac Lab training.
+
 Usage:
-    uv run python scripts/smoke_test.py
+    uv run python scripts/smoke_test.py [--engine newton_mjwarp]
 """
 
 import argparse
@@ -21,12 +24,15 @@ from isaaclab.app import add_launcher_args, launch_simulation
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--num_envs", type=int, default=32)
+# not named --physics: Isaac Lab's launcher uses args.physics itself, and overwriting it breaks the simulation
+parser.add_argument("--engine", choices=["isaacsim_physx", "newton_mjwarp"], default="isaacsim_physx")
 add_launcher_args(parser)
 args_cli = parser.parse_args()
 
 import sys  # noqa: E402
 
-sys.argv = sys.argv[:1]  # resolve_task_config re-parses sys.argv with Hydra; our flags are already consumed
+# resolve_task_config re-parses sys.argv with Hydra; our flags are already consumed, so pass only the engine choice
+sys.argv = [sys.argv[0], f"physics={args_cli.engine}"]
 
 from typing import TYPE_CHECKING, cast  # noqa: E402
 
@@ -70,12 +76,17 @@ def main():
     env_cfg.scene.num_envs = args_cli.num_envs
     env_cfg.episode_length_s = 60.0  # no timeouts during the checks
     env_cfg.airborne_time_limit = 1e3  # no "flying" terminations: we want to watch the robot fall
+    env_cfg.terminate_on_overshoot = False  # measure the whole climb: no restart at the height limit
     args_cli.device = env_cfg.sim.device
 
     with launch_simulation(env_cfg, args_cli):
         env = gym.make(TASK, cfg=env_cfg)
         u = cast("WallClimbEnv", env.unwrapped)  # gym.make is typed as a generic Env
         weight = 2.0 * 9.81
+        engine = type(u.sim.cfg.physics).__name__
+        expected = {"isaacsim_physx": "PhysxCfg", "newton_mjwarp": "NewtonCfg"}[args_cli.engine]
+        assert engine == expected, f"asked for {args_cli.engine} but the simulator is running {engine}"
+        print(f"[smoke] physics engine: {engine} ({type(u.robot).__module__})")
         print(f"[smoke] obs {env.observation_space}, critic {u.state_space}, actions {env.action_space}")
         print(f"[smoke] thrust_max per prop = {u.cfg.thrust_max:.1f} N, robot weight = {weight:.1f} N")
         results = {}
@@ -105,7 +116,7 @@ def main():
         r = run_phase(env, push(up, into, mag_hi) * 2, 1.0)
         dz = (r["end"][:, 2] - r["start"][:, 2]).mean().item()
         results["upward thrust > weight climbs"] = (
-            dz > 0.2 and wall_gap(r) < 0.1,
+            dz > 1.0 and wall_gap(r) < 0.1,  # frictionless estimate 1.7 m; held-back wheels gave 0.45 m
             f"up force {up_force:.1f} N: dz={dz:+.2f} m in 1 s, wall gap={wall_gap(r):.3f} m",
         )
 
@@ -125,7 +136,7 @@ def main():
         dx = (r["end"][:, 0] - r["start"][:, 0]).mean().item()
         z_end = r["end"][:, 2].mean().item()
         results["forward thrust rolls on floor"] = (
-            dx > 0.1 and z_end < 0.1,
+            dx > 0.2 and z_end < 0.1,  # held-back wheels gave 0.16 m
             f"dx={dx:+.2f} m in 0.5 s, z={z_end:.3f} m",
         )
 

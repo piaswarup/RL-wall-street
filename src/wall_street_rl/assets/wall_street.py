@@ -9,6 +9,7 @@ The USD is generated from ``scripts/make_wall_street_urdf.py`` -> ``wall_street.
 -> ``usd/wall_street/wall_street.usda``. Re-run both scripts after changing the robot geometry.
 """
 
+import math
 from pathlib import Path
 
 import isaaclab.sim as sim_utils
@@ -32,7 +33,7 @@ WALL_STREET_CFG = ArticulationCfg(
             sim_utils.UsdPhysicsRigidBodyCfg(rigid_body_enabled=True),
             PhysxRigidBodyCfg(
                 max_linear_velocity=100.0,
-                max_angular_velocity=100.0,
+                max_angular_velocity=math.degrees(100.0),  # 100 rad/s; PhysX takes deg/s (100 deg/s jams the wheels)
                 max_depenetration_velocity=10.0,
                 enable_gyroscopic_forces=True,
             ),
