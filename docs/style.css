@@ -36,3 +36,6 @@ svg.diagram { width: 100%; height: auto; margin: 1.5rem 0 1.75rem; font-family: 
 details { margin: 1rem 0; }
 summary { cursor: pointer; font-weight: 700; }
 .todo { background: #fff3b0; border: 1px dashed #c9a400; padding: .5rem .75rem; }
+pre { background: #f6f6f6; padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; font-size: .9rem; }
+pre code { background: none; padding: 0; }
+.note { background: #eef3fc; border-left: 3px solid #0645ad; padding: .6rem .9rem; }
