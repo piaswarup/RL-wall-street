@@ -171,8 +171,8 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     episode_length_s = 12.0
     history_length = 4  # Actor sees the last 4 sensor frames
     action_space = 4
-    observation_space = 80  # Recomputed from the sensor settings
-    state_space = 36  # Critic observation size
+    observation_space = 72  # Recomputed from the sensor settings
+    state_space = 34  # Critic observation size
 
     sim: SimulationCfg = SimulationCfg(dt=1 / 200, render_interval=decimation, physics=PHYSICS)
     scene: WallClimbSceneCfg = WallClimbSceneCfg(num_envs=4096, env_spacing=4.0, replicate_physics=True)
@@ -194,10 +194,7 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     prop_torque_coeff = PROP_TORQUE_COEFF
     min_thrust_for_tilt = 0.05  # Below this, the servo holds its angle
 
-    # Sensors (IR values are placeholders)
-    ir_positions = ((0.284, 0.08, 0.0), (0.284, -0.08, 0.0))  # [m] front of the chassis
-    ir_range = (0.03, 0.8)  # [m]
-    ir_noise_std = 0.01  # [m]
+    # Sensors
     gyro_noise_std = 0.02  # [rad/s]
     gravity_noise_std = 0.02  # [-]
     accel_noise_std = 0.05  # [g]
@@ -232,14 +229,10 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     # Episode ends if the robot climbs this far past the commanded height.
     terminate_on_overshoot = True
     overshoot_margin = 0.3  # [m]
-    # Flip phase starts when the mean IR reading drops below this.
-    flip_ir_distance = 0.09  # [m]
 
     # ---- Rewards (most are per second) ----
     # Phase 1, approach
     rew_progress = 10.0  # Per metre toward the wall or up it
-    rew_ir_align = 0.5  # Both IR beams reading the same distance (square to the wall)
-    ir_align_scale = 0.02  # [m]
     rew_approach_level = -1.0  # Pitching up before reaching the wall
     # Phase 2, flip: paid per degree of pitch gained, charged per degree lost
     rew_flip_pitch = 5.0

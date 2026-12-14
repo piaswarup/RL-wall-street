@@ -75,8 +75,8 @@ GRAVITY = 9.81
 def actor_frame_dim(cfg: WallClimbEnvCfg) -> int:
     """Return the size of one sensor frame
     
-    gyro 3 + gravity 3 + IR 2 + command 1 + tilt command sin/cos 4 + last action 4 (+ accel 3) (+ encoders 4)."""
-    return 17 + 3 * cfg.use_accelerometer + 4 * cfg.use_wheel_encoders
+    gyro 3 + gravity 3 + command 1 + tilt command sin/cos 4 + last action 4 (+ accel 3) (+ encoders 4)."""
+    return 15 + 3 * cfg.use_accelerometer + 4 * cfg.use_wheel_encoders
 
 
 class WallClimbEnv(DirectRLEnv):
@@ -124,7 +124,7 @@ class WallClimbEnv(DirectRLEnv):
         self.prev_rear_gap = torch.zeros(self.num_envs, device=self.device)
         self._gap_needs_init = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
         self.past_vertical = torch.zeros(self.num_envs, device=self.device)
-        # Flip phase: turns on once the IR reads ~0 and stays on for the rest of the episode.
+        # Flip phase: turns on once the front wheels touch the wall and stays on for the rest of the episode.
         self.flip_phase = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
 
         n, dev = self.num_envs, self.device
@@ -135,8 +135,6 @@ class WallClimbEnv(DirectRLEnv):
         self.tilt_target = self.props.tilt_target  # Shared with the propeller model
         self.thrust = self.props.thrust  # Actual (lagged) thrust [N]
 
-        self._ir_pos_b = torch.tensor(self.cfg.ir_positions, device=dev)
-        self.ir_dist = torch.full((n, 2), self.cfg.ir_range[1], device=dev)
         self._obs_history = torch.zeros(n, self.cfg.history_length, actor_frame_dim(self.cfg), device=dev)
         self._prev_lin_vel_w = torch.zeros(n, 3, device=dev)
         self._history_needs_fill = torch.ones(n, dtype=torch.bool, device=dev)
@@ -169,7 +167,7 @@ class WallClimbEnv(DirectRLEnv):
 
         self._episode_sums = {
             key: torch.zeros(n, device=dev)
-            for key in ("progress", "ir_align", "approach_level", "flip_pitch", "land", "over_rotate", "wall_contact",
+            for key in ("progress", "approach_level", "flip_pitch", "land", "over_rotate", "wall_contact",
                         "wall_ang_vel",
                         "wall_action_rate", "wall_straight", "hold_still", "hold_position", "thrust", "action_rate",
                         "ang_vel", "terminated")
@@ -189,29 +187,6 @@ class WallClimbEnv(DirectRLEnv):
 
     # sensing
 
-    def _update_ir(self) -> None:
-        """Ray-cast the two forward IR sensors against the floor (z = 0) and the wall face (x = wall_x)."""
-        data = self.robot.data
-        quat = data.root_quat_w.torch.unsqueeze(1).expand(-1, 2, -1)
-        origin = data.root_pos_w.torch.unsqueeze(1) - self.scene.env_origins.unsqueeze(1)
-        origin = origin + quat_apply(quat, self._ir_pos_b.expand(self.num_envs, -1, -1))
-        fwd = torch.zeros_like(origin)
-        fwd[..., 0] = 1.0
-        ray = quat_apply(quat, fwd)
-        lo, hi = self.cfg.ir_range
-        far = torch.full_like(origin[..., 0], 1e3)
-        t_wall = (self.cfg.wall_x - origin[..., 0]) / torch.where(ray[..., 0].abs() > 1e-6, ray[..., 0], far)
-        hit = origin + t_wall.unsqueeze(-1) * ray
-        # Only count the wall if the beam points toward it.
-        wall_ok = (
-            (ray[..., 0] > 1e-6) & (t_wall > 0) & (hit[..., 2] > 0) & (hit[..., 2] < 3.0) & (hit[..., 1].abs() < 1.0)
-        )
-        # Same for the floor: the beam must point down.
-        t_floor = -origin[..., 2] / torch.where(ray[..., 2] < -1e-6, ray[..., 2], -far)
-        floor_ok = (ray[..., 2] < -1e-6) & (t_floor > 0)
-        dist = torch.minimum(torch.where(wall_ok, t_wall, far), torch.where(floor_ok, t_floor, far))
-        self.ir_dist.copy_(dist.clamp(lo, hi))
-
     def _update_contacts(self) -> None:
         wheel_pos = self.robot.data.body_pos_w.torch[:, self._wheel_body_ids] - self.scene.env_origins.unsqueeze(1)
         r, tol = self.cfg.wheel_radius, self.cfg.contact_tolerance
@@ -228,16 +203,13 @@ class WallClimbEnv(DirectRLEnv):
 
     def _get_observations(self) -> dict:
         data = self.robot.data
-        self._update_ir()
         gyro = data.root_ang_vel_b.torch + self.cfg.gyro_noise_std * torch.randn(self.num_envs, 3, device=self.device)
         gravity = data.projected_gravity_b.torch + self.cfg.gravity_noise_std * torch.randn(
             self.num_envs, 3, device=self.device
         )
-        ir = self.ir_dist + self.cfg.ir_noise_std * torch.randn_like(self.ir_dist)
         parts = [
             gyro,  # 3: IMU gyro
             gravity,  # 3: which way is down, in the robot frame
-            ir,  # 2: front IR distances
             self.command.unsqueeze(-1),  # 1: 0 = climb, 1 = hold
             torch.sin(self.tilt_target),  # 2 + 2: commanded prop tilt
             torch.cos(self.tilt_target),
@@ -282,7 +254,6 @@ class WallClimbEnv(DirectRLEnv):
                 self.wheels_on_floor.float(),
                 self.wheels_on_wall.float(),
                 self.actions,
-                self.ir_dist,
             ),
             dim=-1,
         )
@@ -304,9 +275,8 @@ class WallClimbEnv(DirectRLEnv):
         self.on_wall_upright.copy_(self.wheels_on_wall.all(dim=-1) & (self.nose_up > self.cfg.wall_upright_min))
         # Pitch from the gravity direction, as the real IMU measures it.
         self.pitch.copy_(torch.asin((-data.projected_gravity_b.torch[:, 0]).clamp(-1.0, 1.0)))
-        # IR ~0 means the front is at the wall: start (and keep) the flip phase.
-        self._update_ir()
-        self.flip_phase |= self.ir_dist.mean(dim=-1) < self.cfg.flip_ir_distance
+        # Front wheels (fl, fr) touching the wall: start (and keep) the flip phase.
+        self.flip_phase |= self.wheels_on_wall[:, :2].any(dim=-1)
         on_wall = self.on_wall_upright
         self.ever_on_wall |= on_wall
         touching = self.wheels_on_floor.any(dim=-1) | self.wheels_on_wall.any(dim=-1)
@@ -389,18 +359,13 @@ class WallClimbEnv(DirectRLEnv):
         z = data.root_pos_w.torch[:, 2] - self.scene.env_origins[:, 2]
         speed_sq = torch.sum(torch.square(data.root_lin_vel_w.torch), dim=-1)
         on_wall = self.on_wall_upright.float()
-        # Phase 1, approach: drive square to the wall with the chassis level.
+        # Phase 1, approach: drive to the wall with the chassis level.
         approach = (~self.flip_phase & ~self.on_wall_upright & climbing).float()
-        ir_far = self.cfg.ir_range[1] - 1e-3
-        sees_wall = (self.ir_dist < ir_far).all(dim=-1).float()
-        ir_diff = (self.ir_dist[:, 0] - self.ir_dist[:, 1]).abs()  # Equal readings = square to the wall
         # Phase 2, flip: paid per degree of pitch gained, charged per degree lost.
         pitch_now = self.pitch.clamp(0.0, math.pi / 2)
         pitch_prev = self.prev_pitch.clamp(0.0, math.pi / 2)
         terms = {
             "progress": self.cfg.rew_progress * (self.prev_dist - self._dist) * climbing.float(),
-            "ir_align": self.cfg.rew_ir_align * torch.exp(-ir_diff / self.cfg.ir_align_scale) * sees_wall * approach
-            * dt,
             "approach_level": self.cfg.rew_approach_level * torch.square(self.pitch) * approach * dt,
             "flip_pitch": self.cfg.rew_flip_pitch * (pitch_now - pitch_prev) / (math.pi / 2)
             * self.flip_phase.float(),
