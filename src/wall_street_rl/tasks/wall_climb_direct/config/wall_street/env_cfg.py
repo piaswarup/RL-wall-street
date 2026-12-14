@@ -35,7 +35,17 @@ from isaaclab_ov.physics import OvPhysxCfg
 
 from isaaclab_tasks.utils import PresetCfg
 
-from wall_street_rl.assets import RIDE_HEIGHT, TILT_LIMIT, WALL_STREET_CFG, WHEEL_DROP, WHEEL_RADIUS, WHEEL_X
+from wall_street_rl.assets import (
+    PROP_TORQUE_COEFF,
+    RIDE_HEIGHT,
+    THRUST_MAX,
+    THRUST_TIME_CONSTANT,
+    TILT_LIMIT,
+    WALL_STREET_CFG,
+    WHEEL_DROP,
+    WHEEL_RADIUS,
+    WHEEL_X,
+)
 
 WALL_X = 1.0
 """x position [m] of the wall face, relative to each environment origin."""
@@ -132,16 +142,16 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     wheel_joint_names = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"]
     wheel_body_names = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"]
     prop_body_names = ["front_prop", "rear_prop"]
+    steer_joint_names = ["steer_fl", "steer_fr"]  # held straight in this task
     wheel_radius = WHEEL_RADIUS  # [m]
     wheel_drop = WHEEL_DROP  # [m] wheel centres below the body origin
     ride_height = RIDE_HEIGHT  # [m] body origin to the floor/wall when resting on the wheels
     tilt_limit = TILT_LIMIT  # [rad] servo range is +/- this, 0 = prop pushes straight into the surface
 
-    # ---- propulsion: 10.5x5 props, 6S LiPo ----
-    # thrust_max: measured 2.57 kgf per prop at 1600 us (thrust_vs_pwm_dec01_ramp_up.csv), the 40 A current limit
-    thrust_max = 25.2  # [N] per propeller
-    thrust_time_constant = 0.08  # [s] first-order motor/prop spin-up lag. ESTIMATE for ~10 in props (not measured)
-    prop_torque_coeff = 0.017  # [m] reaction (yaw) torque per Newton of thrust, typical 10x5 prop; props counter-rotate
+    # ---- propulsion (values and sources in wall_street_rl/assets/wall_street.py) ----
+    thrust_max = THRUST_MAX  # [N] per propeller
+    thrust_time_constant = THRUST_TIME_CONSTANT  # [s]
+    prop_torque_coeff = PROP_TORQUE_COEFF  # [m]
     min_thrust_for_tilt = 0.05  # below this |action vector| the tilt target is left unchanged
 
     # ---- sensors: REPLACE WITH DATASHEET VALUES ----

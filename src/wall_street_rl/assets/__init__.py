@@ -8,7 +8,12 @@
 from pathlib import Path
 
 from .wall_street import (
+    PROP_TORQUE_COEFF,
     RIDE_HEIGHT,
+    STEER_JOINTS,
+    STEER_LIMIT,
+    THRUST_MAX,
+    THRUST_TIME_CONSTANT,
     TILT_LIMIT,
     WALL_STREET_CFG,
     WALL_STREET_USD_PATH,
