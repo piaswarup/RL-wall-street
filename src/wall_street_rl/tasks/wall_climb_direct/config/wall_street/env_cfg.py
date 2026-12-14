@@ -26,11 +26,10 @@ from isaaclab.assets import ArticulationCfg, AssetBaseCfg
 from isaaclab.envs import DirectRLEnvCfg
 from isaaclab.physics import PhysxAutoCfg
 from isaaclab.scene import InteractiveSceneCfg
-from isaaclab.sensors import ContactSensorCfg
 from isaaclab.sim import SimulationCfg
 from isaaclab.utils import configclass, replace
 from isaaclab.visualizers import VisualizerCfg
-from isaaclab_physx.physics import PhysxCfg  # was isaaclab_physx (deprecated, removed in Isaac Lab 3.2)
+from isaaclab_isaacsim.physics import PhysxCfg  # was isaaclab_physx (deprecated, removed in Isaac Lab 3.2)
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 from isaaclab_ov.physics import OvPhysxCfg
 
@@ -92,7 +91,6 @@ class WallClimbSceneCfg(InteractiveSceneCfg):
     """Floor + one wall per environment + the robot."""
 
     robot: ArticulationCfg = replace(WALL_STREET_CFG, prim_path="{ENV_REGEX_NS}/Robot")
-    wheel_forces: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*wheel_.*")
     # a big static box instead of GroundPlaneCfg: the default ground plane USD is downloaded from NVIDIA's asset
     # server, which may not be reachable from cluster compute nodes
     ground: AssetBaseCfg = AssetBaseCfg(

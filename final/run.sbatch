@@ -1,5 +1,5 @@
 #!/bin/bash
-# pretrain -> contact rl -> clone into ppo actor -> ppo. submit from final/:  mkdir -p logs && sbatch run.sbatch
+# pretrain -> contact rl -> ppo. submit from final/:  mkdir -p logs && sbatch run.sbatch
 # smoke test:  sbatch --time=00:20:00 run.sbatch 20
 #SBATCH --job-name=wall-street-final
 #SBATCH --account=pi_ml_olin_edu
@@ -13,15 +13,11 @@
 set -euo pipefail
 hostname; date; nvidia-smi -L
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}"
-FINAL=$SLURM_SUBMIT_DIR
-export PYTHONPATH=$FINAL/../src  # use this repo's env, not the copy installed in the venv
 OUT=${OUT:-/work/pi_ml_olin_edu/prem/vertigo_runs/final-$SLURM_JOB_ID}
 source "${VENV:-/work/pi_ml_olin_edu/prem/wall_street_measured/.venv}/bin/activate"
 which python && python --version
 
-python $FINAL/pretrain.py --out $OUT/pretrain
-python $FINAL/contact_rl.py --pretrained $OUT/pretrain/gimbal_policy.pt --output $OUT/contact_rl
-python $FINAL/drive_rl.py --teacher $OUT/contact_rl/gimbal_policy.pt --output $OUT/drive_rl/model_0.pt
-cd $OUT && isaaclab train --task WallStreet-Wall-Climb-Direct --num_envs 2048 --max_iterations "${1:-1000}" \
-  --seed 2026 --checkpoint $OUT/drive_rl/model_0.pt physics=newton_mjwarp
+python pretrain.py --out $OUT/pretrain
+python contact_rl.py --pretrained $OUT/pretrain/gimbal_policy.pt --output $OUT/contact_rl
+python drive_rl.py --teacher $OUT/contact_rl/gimbal_policy.pt --output $OUT/drive_rl --iterations "${1:-1000}"
 echo "done: $OUT"; date

@@ -1,0 +1,960 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "wall_street"
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+over "Flattened_Prototype_16"
+{
+    def Shader "PreviewSurface" (
+        apiSchemas = ["NodeDefAPI"]
+    )
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_16.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_16.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_16.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_16.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_17"
+{
+    def Shader "PreviewSurface" (
+        apiSchemas = ["NodeDefAPI"]
+    )
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_17.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_17.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_17.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_17.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_18"
+{
+    def Shader "PreviewSurface" (
+        apiSchemas = ["NodeDefAPI"]
+    )
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_18.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_18.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_18.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_18.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_19"
+{
+    def Shader "PreviewSurface" (
+        apiSchemas = ["NodeDefAPI"]
+    )
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_19.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_19.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_19.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_19.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_20"
+{
+    def Shader "PreviewSurface" (
+        apiSchemas = ["NodeDefAPI"]
+    )
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_20.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_20.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_20.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_20.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+def Xform "wall_street" (
+    apiSchemas = ["GeomModelAPI", "IsaacRobotAPI"]
+    assetInfo = {
+        string name = "wall_street"
+    }
+    kind = "component"
+)
+{
+    float3[] extentsHint = [(-0.3403, -0.3163, -0.1553), (0.3403, 0.3163, 0.146), (3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (-0.3403, -0.3163, -0.1553), (0.3403, 0.3163, 0.055999998)]
+    custom rel isaac:physics:robotJoints
+    custom rel isaac:physics:robotLinks
+    custom token isaac:robotType = "Default"
+
+    def Scope "Physics"
+    {
+        def PhysicsRevoluteJoint "steer_fl" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:maxForce = 10
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 343.7747
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </wall_street/Geometry/base_link>
+            rel physics:body1 = </wall_street/Geometry/base_link/steer_fl>
+            point3f physics:localPos0 = (0.24, 0.216, -0.055)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -35.00199
+            float physics:upperLimit = 35.00199
+            custom float urdf:limit:effort = 10
+        }
+
+        def PhysicsRevoluteJoint "steer_fr" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:maxForce = 10
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 343.7747
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </wall_street/Geometry/base_link>
+            rel physics:body1 = </wall_street/Geometry/base_link/steer_fr>
+            point3f physics:localPos0 = (0.24, -0.216, -0.055)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -35.00199
+            float physics:upperLimit = 35.00199
+            custom float urdf:limit:effort = 10
+        }
+
+        def PhysicsRevoluteJoint "wheel_rl" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </wall_street/Geometry/base_link>
+            rel physics:body1 = </wall_street/Geometry/base_link/wheel_rl>
+            point3f physics:localPos0 = (-0.24, 0.216, -0.055)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            custom float urdf:limit:effort = 0
+        }
+
+        def PhysicsRevoluteJoint "wheel_rr" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </wall_street/Geometry/base_link>
+            rel physics:body1 = </wall_street/Geometry/base_link/wheel_rr>
+            point3f physics:localPos0 = (-0.24, -0.216, -0.055)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            custom float urdf:limit:effort = 0
+        }
+
+        def PhysicsRevoluteJoint "front_tilt" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:maxForce = 2.47
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 359.8175
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </wall_street/Geometry/base_link>
+            rel physics:body1 = </wall_street/Geometry/base_link/front_prop>
+            point3f physics:localPos0 = (0.183, 0, 0.046)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -150.00035
+            float physics:upperLimit = 150.00035
+            custom float urdf:limit:effort = 2.47
+        }
+
+        def PhysicsRevoluteJoint "rear_tilt" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:maxForce = 2.47
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 359.8175
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </wall_street/Geometry/base_link>
+            rel physics:body1 = </wall_street/Geometry/base_link/rear_prop>
+            point3f physics:localPos0 = (-0.183, 0, 0.046)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -150.00035
+            float physics:upperLimit = 150.00035
+            custom float urdf:limit:effort = 2.47
+        }
+
+        def PhysicsRevoluteJoint "wheel_fl" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </wall_street/Geometry/base_link/steer_fl>
+            rel physics:body1 = </wall_street/Geometry/base_link/steer_fl/wheel_fl>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            custom float urdf:limit:effort = 0
+        }
+
+        def PhysicsRevoluteJoint "wheel_fr" (
+            apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular", "IsaacJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 0.017453292
+            float drive:angular:physics:stiffness = 1.7453293
+            uniform token drive:angular:physics:type = "force"
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </wall_street/Geometry/base_link/steer_fr>
+            rel physics:body1 = </wall_street/Geometry/base_link/steer_fr/wheel_fr>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            custom float urdf:limit:effort = 0
+        }
+    }
+
+    def Scope "Geometry"
+    {
+        def Xform "base_link" (
+            apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+        )
+        {
+            double[] newton:inertia = [0.0106897, 0.026211, 0.0367549, 0, 0, 0]
+            bool newton:selfCollisionEnabled = 0
+            point3f physics:centerOfMass = (0, 0, 0)
+            float3 physics:diagonalInertia = (0.0106897, 0.026211, 0.0367549)
+            float physics:mass = 1.888
+            quatf physics:principalAxes = (1, 0, 0, 0)
+
+            def Xform "steer_fl" (
+                apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+            )
+            {
+                double[] newton:inertia = [0.0000016, 0.0000016, 0.0000016, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.0000016, 0.0000016, 0.0000016)
+                float physics:mass = 0.01
+                quatf physics:principalAxes = (1, 0, 0, 0)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0.24, 0.216, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "wheel_fl" (
+                    apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+                )
+                {
+                    double[] newton:inertia = [0.000410452, 0.000410452, 0.000410452, 0, 0, 0]
+                    point3f physics:centerOfMass = (0, 0, 0)
+                    float3 physics:diagonalInertia = (0.000410452, 0.000410452, 0.000410452)
+                    float physics:mass = 0.102
+                    quatf physics:principalAxes = (1, 0, 0, 0)
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Sphere "sphere" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                        rel material:binding = </wall_street/Materials/tire>
+                        double radius = 0.1003
+                        quatf xformOp:orient = (1, 0, 0, 0)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+
+                    def Sphere "sphere_1" (
+                        apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                        displayName = "sphere"
+                        uiHints = {
+                            string displayName = "sphere"
+                        }
+                    )
+                    {
+                        float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                        uniform token purpose = "guide"
+                        double radius = 0.1003
+                        quatf xformOp:orient = (1, 0, 0, 0)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+                }
+            }
+
+            def Xform "steer_fr" (
+                apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+            )
+            {
+                double[] newton:inertia = [0.0000016, 0.0000016, 0.0000016, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.0000016, 0.0000016, 0.0000016)
+                float physics:mass = 0.01
+                quatf physics:principalAxes = (1, 0, 0, 0)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0.24, -0.216, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "wheel_fr" (
+                    apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+                )
+                {
+                    double[] newton:inertia = [0.000410452, 0.000410452, 0.000410452, 0, 0, 0]
+                    point3f physics:centerOfMass = (0, 0, 0)
+                    float3 physics:diagonalInertia = (0.000410452, 0.000410452, 0.000410452)
+                    float physics:mass = 0.102
+                    quatf physics:principalAxes = (1, 0, 0, 0)
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Sphere "sphere" (
+                        apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                        rel material:binding = </wall_street/Materials/tire>
+                        double radius = 0.1003
+                        quatf xformOp:orient = (1, 0, 0, 0)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+
+                    def Sphere "sphere_1" (
+                        apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                        displayName = "sphere"
+                        uiHints = {
+                            string displayName = "sphere"
+                        }
+                    )
+                    {
+                        float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                        uniform token purpose = "guide"
+                        double radius = 0.1003
+                        quatf xformOp:orient = (1, 0, 0, 0)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+                }
+            }
+
+            def Xform "wheel_rl" (
+                apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000450692, 0.000450692, 0.000450692, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.000450692, 0.000450692, 0.000450692)
+                float physics:mass = 0.112
+                quatf physics:principalAxes = (1, 0, 0, 0)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.24, 0.216, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Sphere "sphere" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                    rel material:binding = </wall_street/Materials/tire>
+                    double radius = 0.1003
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Sphere "sphere_1" (
+                    apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                    displayName = "sphere"
+                    uiHints = {
+                        string displayName = "sphere"
+                    }
+                )
+                {
+                    float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                    uniform token purpose = "guide"
+                    double radius = 0.1003
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "wheel_rr" (
+                apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000450692, 0.000450692, 0.000450692, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.000450692, 0.000450692, 0.000450692)
+                float physics:mass = 0.112
+                quatf physics:principalAxes = (1, 0, 0, 0)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.24, -0.216, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Sphere "sphere" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                    rel material:binding = </wall_street/Materials/tire>
+                    double radius = 0.1003
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Sphere "sphere_1" (
+                    apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                    displayName = "sphere"
+                    uiHints = {
+                        string displayName = "sphere"
+                    }
+                )
+                {
+                    float3[] extent = [(-0.1003, -0.1003, -0.1003), (0.1003, 0.1003, 0.1003)]
+                    uniform token purpose = "guide"
+                    double radius = 0.1003
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "front_prop" (
+                apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000052675, 0.000052675, 0.00006615, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.000052675, 0.000052675, 0.00006615)
+                float physics:mass = 0.147
+                quatf physics:principalAxes = (1, 0, 0, 0)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0.183, 0, 0.046)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Cylinder "cylinder" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.1334, -0.1334, -0.0025), (0.1334, 0.1334, 0.0025)]
+                    double height = 0.005
+                    rel material:binding = </wall_street/Materials/front_prop>
+                    double radius = 0.1334
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder_1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                    displayName = "cylinder"
+                    uiHints = {
+                        string displayName = "cylinder"
+                    }
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.006, -0.006, -0.05), (0.006, 0.006, 0.05)]
+                    double height = 0.1
+                    rel material:binding = </wall_street/Materials/airflow>
+                    double radius = 0.006
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0.05)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder_2" (
+                    apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                    displayName = "cylinder"
+                    uiHints = {
+                        string displayName = "cylinder"
+                    }
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.1334, -0.1334, -0.01), (0.1334, 0.1334, 0.01)]
+                    double height = 0.02
+                    uniform token purpose = "guide"
+                    double radius = 0.1334
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "rear_prop" (
+                apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "IsaacLinkAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000052675, 0.000052675, 0.00006615, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.000052675, 0.000052675, 0.00006615)
+                float physics:mass = 0.147
+                quatf physics:principalAxes = (1, 0, 0, 0)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.183, 0, 0.046)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Cylinder "cylinder" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.1334, -0.1334, -0.0025), (0.1334, 0.1334, 0.0025)]
+                    double height = 0.005
+                    rel material:binding = </wall_street/Materials/rear_prop>
+                    double radius = 0.1334
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder_1" (
+                    apiSchemas = ["MaterialBindingAPI"]
+                    displayName = "cylinder"
+                    uiHints = {
+                        string displayName = "cylinder"
+                    }
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.006, -0.006, -0.05), (0.006, 0.006, 0.05)]
+                    double height = 0.1
+                    rel material:binding = </wall_street/Materials/airflow>
+                    double radius = 0.006
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0.05)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder_2" (
+                    apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                    displayName = "cylinder"
+                    uiHints = {
+                        string displayName = "cylinder"
+                    }
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.1334, -0.1334, -0.01), (0.1334, 0.1334, 0.01)]
+                    double height = 0.02
+                    uniform token purpose = "guide"
+                    double radius = 0.1334
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Cube "box" (
+                apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding = </wall_street/Materials/chassis>
+                double size = 1
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.568, 0.362, 0.03)
+                double3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Cube "box_1" (
+                apiSchemas = ["NewtonCollisionAPI", "PhysicsCollisionAPI"]
+                displayName = "box"
+                uiHints = {
+                    string displayName = "box"
+                }
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (0.568, 0.362, 0.03)
+                double3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+        }
+    }
+
+    def Scope "Materials"
+    {
+        def Material "chassis" (
+            instanceable = true
+            add references = </Flattened_Prototype_18>
+        )
+        {
+            color3f inputs:diffuseColor = (0.01960664, 0.10048152, 0.52252156)
+            float inputs:metallic = 0
+            float inputs:opacity = 1
+            float inputs:roughness = 0.5
+            token inputs:wrapMode = "repeat"
+            token outputs:displacement (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface.connect = </wall_street/Materials/chassis/PreviewSurface.outputs:surface>
+            token outputs:volume (
+                displayGroup = "Outputs"
+            )
+        }
+
+        def Material "tire" (
+            instanceable = true
+            add references = </Flattened_Prototype_17>
+        )
+        {
+            color3f inputs:diffuseColor = (0.010022825, 0.010022826, 0.010022825)
+            float inputs:metallic = 0
+            float inputs:opacity = 1
+            float inputs:roughness = 0.5
+            token inputs:wrapMode = "repeat"
+            token outputs:displacement (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface.connect = </wall_street/Materials/tire/PreviewSurface.outputs:surface>
+            token outputs:volume (
+                displayGroup = "Outputs"
+            )
+        }
+
+        def Material "front_prop" (
+            instanceable = true
+            add references = </Flattened_Prototype_20>
+        )
+        {
+            color3f inputs:diffuseColor = (0.78741235, 0.13286833, 0.010022824)
+            float inputs:metallic = 0
+            float inputs:opacity = 0.6
+            float inputs:roughness = 0.5
+            token inputs:wrapMode = "repeat"
+            token outputs:displacement (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface.connect = </wall_street/Materials/front_prop/PreviewSurface.outputs:surface>
+            token outputs:volume (
+                displayGroup = "Outputs"
+            )
+        }
+
+        def Material "airflow" (
+            instanceable = true
+            add references = </Flattened_Prototype_16>
+        )
+        {
+            color3f inputs:diffuseColor = (1, 2.0954758e-9, 1.8626451e-9)
+            float inputs:metallic = 0
+            float inputs:opacity = 1
+            float inputs:roughness = 0.5
+            token inputs:wrapMode = "repeat"
+            token outputs:displacement (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface.connect = </wall_street/Materials/airflow/PreviewSurface.outputs:surface>
+            token outputs:volume (
+                displayGroup = "Outputs"
+            )
+        }
+
+        def Material "rear_prop" (
+            instanceable = true
+            add references = </Flattened_Prototype_19>
+        )
+        {
+            color3f inputs:diffuseColor = (0.03310471, 0.6038274, 0.073238954)
+            float inputs:metallic = 0
+            float inputs:opacity = 0.6
+            float inputs:roughness = 0.5
+            token inputs:wrapMode = "repeat"
+            token outputs:displacement (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface (
+                displayGroup = "Outputs"
+            )
+            token outputs:surface.connect = </wall_street/Materials/rear_prop/PreviewSurface.outputs:surface>
+            token outputs:volume (
+                displayGroup = "Outputs"
+            )
+        }
+    }
+}
+
+over "Flattened_Prototype_11"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_11.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_11.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_11.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_11.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_12"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_12.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_12.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_12.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_12.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_13"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_13.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_13.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_13.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_13.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_14"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_14.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_14.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_14.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_14.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_15"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_15.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_15.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_15.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_15.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_6"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_6.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_6.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_6.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_6.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_7"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_7.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_7.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_7.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_7.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_8"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_8.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_8.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_8.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_8.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_9"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_9.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_9.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_9.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_9.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_10"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_10.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_10.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_10.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_10.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_1"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_1.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_1.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_1.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_1.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_2"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_2.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_2.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_2.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_2.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_3"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_3.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_3.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_3.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_3.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_4"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_4.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_4.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_4.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_4.inputs:roughness>
+        token outputs:surface
+    }
+}
+
+over "Flattened_Prototype_5"
+{
+    def Shader "PreviewSurface"
+    {
+        uniform token info:id = "UsdPreviewSurface"
+        color3f inputs:diffuseColor.connect = </Flattened_Prototype_5.inputs:diffuseColor>
+        float inputs:metallic.connect = </Flattened_Prototype_5.inputs:metallic>
+        float inputs:opacity.connect = </Flattened_Prototype_5.inputs:opacity>
+        float inputs:roughness.connect = </Flattened_Prototype_5.inputs:roughness>
+        token outputs:surface
+    }
+}
+
