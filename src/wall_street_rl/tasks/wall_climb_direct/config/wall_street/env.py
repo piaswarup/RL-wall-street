@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, cast
 import torch
 
 from isaaclab.envs import DirectRLEnv
-from isaaclab.utils.math import quat_apply, quat_apply_inverse, quat_from_euler_xyz, sample_uniform, wrap_to_pi
+from isaaclab.utils.math import quat_apply, quat_apply_inverse, quat_from_euler_xyz, sample_uniform
 
 if TYPE_CHECKING:
     from .env_cfg import WallClimbEnvCfg
@@ -33,11 +33,12 @@ def actor_frame_dim(cfg: WallClimbEnvCfg) -> int:
 
 
 class WallClimbEnv(DirectRLEnv):
-    """Drive to a wall, flip onto it, climb, and hold when commanded, using two 360-degree tilting propellers.
+    """Drive to a wall, flip onto it, climb, and hold when commanded, using two tilting propellers.
 
     Action (4, each in [-1, 1]): the force each propeller should put on the robot, in the body x-z plane
         [front_fx, front_fz, rear_fx, rear_fz]
-    -> tilt target = direction (servo turns the short way round), thrust = |vector| * thrust_max (one-way only).
+    -> tilt target = direction, clamped to the servo range (+/- tilt_limit around "push into the surface"; pushing
+    straight away from the surface is out of reach), thrust = |vector| * thrust_max (one-way only).
 
     Thrust is applied along each propeller link's local -Z axis (the props blow air along +Z, away from the robot).
     """
@@ -138,8 +139,8 @@ class WallClimbEnv(DirectRLEnv):
         mag = torch.linalg.norm(vec, dim=-1).clamp(max=1.0)
         # the force on the robot points along -prop_z = -(sin t, cos t) in body (x, z)  =>  t = atan2(-fx, -fz)
         desired = torch.atan2(-vec[..., 0], -vec[..., 1])
-        current = self.robot.data.joint_pos.torch[:, self._tilt_ids]
-        target = current + wrap_to_pi(desired - current)  # shortest way round
+        # the servo cannot turn all the way round: directions in the dead zone go to the nearest end of the range
+        target = desired.clamp(-self.cfg.tilt_limit, self.cfg.tilt_limit)
         steer = mag > self.cfg.min_thrust_for_tilt
         self.tilt_target.copy_(torch.where(steer, target, self.tilt_target))
         self._thrust_cmd = mag * self.cfg.thrust_max
@@ -454,7 +455,7 @@ class WallClimbEnv(DirectRLEnv):
 
         pos = torch.zeros(n, 3, device=dev)
         pos[:, 1] = sample_uniform(-0.3, 0.3, (n,), dev)
-        contact_gap = self.cfg.wheel_radius + 0.002
+        contact_gap = self.cfg.ride_height + 0.002  # body origin to the surface, wheels just touching
         floor_dist = sample_uniform(*self.cfg.floor_start_distance, (n,), dev)
         wall_height = sample_uniform(*self.cfg.wall_start_height, (n,), dev)
         pos[:, 0] = torch.where(on_wall, self.cfg.wall_x - contact_gap, self.cfg.wall_x - floor_dist)
@@ -470,9 +471,12 @@ class WallClimbEnv(DirectRLEnv):
         mid_flip = mode == MID_FLIP
         lo, hi = self.cfg.mid_flip_pitch_deg
         theta = torch.deg2rad(sample_uniform(lo, hi, (n,), dev))
-        half_base = self.cfg.wheel_x_offset
-        flip_x = self.cfg.wall_x - contact_gap - half_base * torch.cos(theta)  # front wheel touching the wall
-        flip_z = contact_gap + half_base * torch.sin(theta)  # rear wheel touching the floor
+        # wheel centres sit at body (+/-half_base, -drop) in the side view; pitched nose-up by theta, the front one is
+        # at x + half_base cos + drop sin and the rear one at z - half_base sin - drop cos
+        half_base, drop = self.cfg.wheel_x_offset, self.cfg.wheel_drop
+        wheel_gap = self.cfg.wheel_radius + 0.002
+        flip_x = self.cfg.wall_x - wheel_gap - half_base * torch.cos(theta) - drop * torch.sin(theta)  # front on wall
+        flip_z = wheel_gap + half_base * torch.sin(theta) + drop * torch.cos(theta)  # rear wheel touching the floor
         pos[:, 0] = torch.where(mid_flip, flip_x, pos[:, 0])
         pos[:, 2] = torch.where(mid_flip, flip_z, pos[:, 2])
         flip_quat = quat_from_euler_xyz(zeros, -theta, zeros)  # negative pitch about y = nose up

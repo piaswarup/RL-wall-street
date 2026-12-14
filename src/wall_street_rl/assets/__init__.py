@@ -7,7 +7,15 @@
 
 from pathlib import Path
 
-from .wall_street import WALL_STREET_CFG, WALL_STREET_USD_PATH
+from .wall_street import (
+    RIDE_HEIGHT,
+    TILT_LIMIT,
+    WALL_STREET_CFG,
+    WALL_STREET_USD_PATH,
+    WHEEL_DROP,
+    WHEEL_RADIUS,
+    WHEEL_X,
+)
 
 WALL_STREET_RL_ASSETS_DIR = Path(__file__).resolve().parent / "data"
 """Path to project-owned asset data."""

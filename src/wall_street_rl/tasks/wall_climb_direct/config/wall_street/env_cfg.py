@@ -3,15 +3,15 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Wall-climbing task for a Wall Street robot: two 360-degree tilting propellers, free-rolling wheels.
+"""Wall-climbing task for a Wall Street robot: two tilting propellers (300 deg servos), free-rolling wheels.
 
 Every 20 ms the policy outputs, for each propeller, the force it wants that propeller to put on the robot, as a
 2D vector in the robot's side view (body x = forward, body z = up out of the chassis):
 
     [front_fx, front_fz, rear_fx, rear_fz]   (each in [-1, 1])
 
-The environment turns each vector into a tilt angle (servo target, shortest way round) and a thrust magnitude
-(|vector| * thrust_max). Thrust only pushes one way: the props blow air away from the robot.
+The environment turns each vector into a tilt angle (servo target, clamped to the servo's +/-150 deg range) and a
+thrust magnitude (|vector| * thrust_max). Thrust only pushes one way: the props blow air away from the robot.
 
 Success = drive to the wall, flip onto it, climb until the "hold" command arrives, then hold still on the wall.
 The policy (actor) only sees what the real robot can sense: the IMU (gyro, accelerometer, gravity direction), the
@@ -35,7 +35,7 @@ from isaaclab_ov.physics import OvPhysxCfg
 
 from isaaclab_tasks.utils import PresetCfg
 
-from wall_street_rl.assets import WALL_STREET_CFG
+from wall_street_rl.assets import RIDE_HEIGHT, TILT_LIMIT, WALL_STREET_CFG, WHEEL_DROP, WHEEL_RADIUS, WHEEL_X
 
 WALL_X = 1.0
 """x position [m] of the wall face, relative to each environment origin."""
@@ -43,10 +43,14 @@ WALL_X = 1.0
 WALL_SIZE = (0.2, 2.0, 3.0)
 """Wall box size [m] (thickness, width, height)."""
 
-SURFACE_MATERIAL = sim_utils.RigidBodyMaterialCfg(static_friction=1.0, dynamic_friction=1.0, restitution=0.0)
+# Friction vs the robot's rubber-band tyres (the robot's own material is in wall_street_rl/assets/wall_street.py).
+# Newton/MuJoCo uses the LARGER of the two values in contact. Deliberately conservative (low) estimates.
+# (MuJoCo has a single friction coefficient: only dynamic_friction is used by the default Newton backend.)
+WALL_MATERIAL = sim_utils.RigidBodyMaterialCfg(static_friction=0.4, dynamic_friction=0.4, restitution=0.0)
+"""Painted drywall."""
 
-ROBOT_MASS = 2.0
-"""[kg] total robot mass (must match scripts/make_wall_street_urdf.py)."""
+FLOOR_MATERIAL = sim_utils.RigidBodyMaterialCfg(static_friction=0.4, dynamic_friction=0.4, restitution=0.0)
+"""Carpet. Rolling resistance of the wheels sinking into the pile is not modelled."""
 
 
 @configclass
@@ -84,7 +88,7 @@ class WallClimbSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.CuboidCfg(
             size=(400.0, 400.0, 0.1),
             collision_props=sim_utils.UsdPhysicsCollisionCfg(),
-            physics_material=SURFACE_MATERIAL,
+            physics_material=FLOOR_MATERIAL,
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.3, 0.32, 0.35)),
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.05)),
@@ -94,7 +98,7 @@ class WallClimbSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.CuboidCfg(
             size=WALL_SIZE,
             collision_props=sim_utils.UsdPhysicsCollisionCfg(),
-            physics_material=SURFACE_MATERIAL,
+            physics_material=WALL_MATERIAL,
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.7, 0.7, 0.65)),
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(WALL_X + WALL_SIZE[0] / 2, 0.0, WALL_SIZE[2] / 2)),
@@ -128,17 +132,22 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     wheel_joint_names = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"]
     wheel_body_names = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"]
     prop_body_names = ["front_prop", "rear_prop"]
-    wheel_radius = 0.06  # [m] must match the URDF
+    wheel_radius = WHEEL_RADIUS  # [m]
+    wheel_drop = WHEEL_DROP  # [m] wheel centres below the body origin
+    ride_height = RIDE_HEIGHT  # [m] body origin to the floor/wall when resting on the wheels
+    tilt_limit = TILT_LIMIT  # [rad] servo range is +/- this, 0 = prop pushes straight into the surface
 
-    # ---- propulsion: REPLACE WITH MEASURED VALUES ----
-    thrust_max = 0.8 * ROBOT_MASS * 9.81  # [N] per propeller. PLACEHOLDER (15.7 N) until thrust data arrives
-    thrust_time_constant = 0.05  # [s] first-order motor/prop spin-up lag. PLACEHOLDER
-    prop_torque_coeff = 0.016  # [m] reaction (yaw) torque per Newton of thrust; props counter-rotate
+    # ---- propulsion: 10.5x5 props, 6S LiPo ----
+    # thrust_max: measured 2.57 kgf per prop at 1600 us (thrust_vs_pwm_dec01_ramp_up.csv), the 40 A current limit
+    thrust_max = 25.2  # [N] per propeller
+    thrust_time_constant = 0.08  # [s] first-order motor/prop spin-up lag. ESTIMATE for ~10 in props (not measured)
+    prop_torque_coeff = 0.017  # [m] reaction (yaw) torque per Newton of thrust, typical 10x5 prop; props counter-rotate
     min_thrust_for_tilt = 0.05  # below this |action vector| the tilt target is left unchanged
 
     # ---- sensors: REPLACE WITH DATASHEET VALUES ----
-    # two forward-facing IR sensors at the front of the chassis (body frame, metres)
-    ir_positions = ((0.18, 0.08, 0.0), (0.18, -0.08, 0.0))
+    # two forward-facing IR sensors at the front edge of the chassis (body frame, metres). The real robot has none yet:
+    # PLACEHOLDER mounting at the CAD chassis front (0.284 m = half of the 0.568 m frame), 8 cm either side of centre.
+    ir_positions = ((0.284, 0.08, 0.0), (0.284, -0.08, 0.0))
     ir_range = (0.03, 0.8)  # [m] min/max range. PLACEHOLDER (Sharp-style IR); a ToF sensor would be ~(0.03, 4.0)
     ir_noise_std = 0.01  # [m]
     gyro_noise_std = 0.02  # [rad/s]  ICM-45686 + vibration
@@ -157,9 +166,9 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     # floor / on wall climbing / on wall holding / mid-flip (curriculum); shorter tuples leave the later modes at 0
     start_mode_probs: tuple[float, ...] = (0.35, 0.2, 0.2, 0.25)
     mid_flip_pitch_deg = (20.0, 70.0)  # mid-flip starts: nose already pitched up by this much, front wheels on the wall
-    wheel_x_offset = 0.15  # [m] front/rear axle distance from the chassis centre (must match the URDF)
-    floor_start_distance = (0.3, 1.2)  # [m] from the wall face
-    wall_start_height = (0.3, 1.5)  # [m]
+    wheel_x_offset = WHEEL_X  # [m] front/rear axle distance from the chassis centre
+    floor_start_distance = (0.45, 1.3)  # [m] robot centre to the wall face (front wheels reach 0.34 m)
+    wall_start_height = (0.45, 1.5)  # [m] robot centre (lower wheels reach 0.34 m below it)
     hold_height = (0.6, 2.0)  # [m] height at which the "hold" command is issued during an episode
     contact_tolerance = 0.015  # [m] wheel counts as touching a surface within this gap
     airborne_time_limit = 0.3  # [s] terminate if no wheel touches floor or wall for this long (no flying)
@@ -179,8 +188,8 @@ class WallClimbEnvCfg(DirectRLEnvCfg):
     terminate_on_overshoot = True
     overshoot_margin = 0.3  # [m]
     # The flip phase starts once the mean IR reading drops below this ("distance basically 0"). With the IR sensors
-    # 0.18 m ahead of the chassis centre and the front wheels reaching 0.21 m, wheels-on-the-wall reads ~0.03 m.
-    flip_ir_distance = 0.06  # [m]
+    # 0.284 m ahead of the chassis centre and the front wheels reaching 0.34 m, wheels-on-the-wall reads ~0.056 m.
+    flip_ir_distance = 0.09  # [m]
 
     # ---- rewards ----
     # Phase 1, approach (on the floor, IR not yet ~0): drive square to the wall with the chassis level.
