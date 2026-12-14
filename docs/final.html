@@ -21,44 +21,31 @@
 <figcaption>Our learned controller flips the simulated robot from the floor onto the wall (quarter speed).</figcaption>
 </figure>
 
-<div class="stats">
-<div><strong>3 / 3</strong><span>held-out flips reach vertical</span></div>
-<div><strong>13% → 44%</strong><span>of the flip with both wheel pairs pressed firmly</span></div>
-<div><strong>&lt; 1 mm</strong><span>drift during an 8-second wall hold</span></div>
-<div><strong>Sim only</strong><span>not yet run on the real robot</span></div>
-</div>
-
 <nav class="toc" aria-label="Contents">
 <strong>Contents</strong>
 <ol>
 <li><a href="#show">Show it off</a></li>
 <li><a href="#architecture">System architecture</a></li>
 <li><a href="#evaluation">System evaluation</a></li>
-<li><a href="#future">Improvements with more time</a></li>
-<li><a href="#ethics">Responsible use</a></li>
+<li><a href="#future">How we would improve the system given more time</a></li>
+<li><a href="#goals">Our goals</a></li>
+<li><a href="#ethics">Ethics and responsible use</a></li>
 </ol>
 </nav>
 
 <!-- ============================================================ -->
 <h2 id="show">1. Show it off</h2>
 
-<h3>The main idea</h3>
-<p>We are building a robot that can drive on the floor, flip itself up onto a wall, and climb it. Its wheels have no motors. Instead, two propellers sit on top of the chassis, and each one can tilt. By choosing where each propeller points and how hard it pushes, the robot can roll forward, brake, lift its nose, and press itself against a wall so it doesn't fall. This is called <em>thrust vectoring</em>. The robot is based on <a href="https://www.youtube.com/watch?v=KRYT2kYbgo4">VertiGo</a>, a wall-climbing robot from Disney Research and ETH Zurich.</p>
-<p>We built the hardware in our Principles of Integrated Engineering (PIE) class. In CompRobo we worked on how the robot is controlled. Instead of writing every control rule by hand, we trained neural networks in simulation. The robot tries a movement thousands of times, gets a score for how well it did, and slowly learns what works.</p>
+<h3>Main idea</h3>
+<p>We are building a robot that can drive on the floor, flip itself up onto a wall, and climb it. It has no motors in its wheels. Instead, two propellers sit on top of the chassis, and each one can tilt. By choosing where each propeller points and how hard it pushes, the robot can roll forward, brake, lift its nose, and press itself against a wall so it doesn't fall. This is called thrust vectoring. The main idea of our project is how the robot is controlled. Instead of writing every control rule by hand, we train neural networks in simulation. The robot tries a movement thousands of times, gets a score for how well it did, and slowly learns what works.</p>
+<p>We were inspired to take on this project as a result of stumbling on the original <a href="https://youtu.be/KRYT2kYbgo4">VertiGo project from ETH Zurich and Disney Research</a> ten years ago.</p>
+<p>We worked on the physical hardware for our Principles of Integrated Engineering class and hoped to do the computational work for it by training reinforcement learning algorithms for the project in CompRobo. Our base goal was to get a working reinforcement learning trained controller for the algorithm.</p>
 
 <img class="full" src="assets/robot.png" alt="Our robot: a chassis with two gimbaled propellers on large wheels">
-<p class="caption">Our PIE robot. The two propellers tilt on servos to point their thrust.</p>
+<p class="caption">Our PIE robot.</p>
 
-<h3>What does the system do?</h3>
-<p>The project has two parts:</p>
-<ol>
-<li><strong>The flip.</strong> A neural network controls both propeller tilt angles to rotate the robot from the floor up onto the wall. It has to keep the rear wheels pressed on the floor and the front wheels pressed on the wall the whole time, or the robot slips.</li>
-<li><strong>Moving and holding.</strong> A second controller drives the robot a set distance on the floor, climbs it to a set height on the wall, and holds it still there.</li>
-</ol>
-
-<h3>Why would you want to do this?</h3>
-<p>The floor-to-wall flip is hard to control with classical methods. During the flip, the robot is touching two surfaces at once, the forces on each wheel change quickly, and the propeller servos are slow compared with how fast the robot rotates. A learned controller can, in principle, find a better flip than one we design by hand, and a single learned controller could replace several hand-written ones for different situations. Learning to train robot controllers with reinforcement learning was also a personal goal for everyone on the team.</p>
-<p>Robots that can drive on both floors and walls could inspect places people can't easily reach, such as tall walls in buildings or hazardous industrial sites, or capture unusual camera angles for film.</p>
+<h3>What does our system do? Why would you want to do this?</h3>
+<p>There were 2 main parts to the project. The first was using reinforcement learning to find thrust vectoring values for the 2 gimbals to create a controller that can move the robot to a certain point and the second was to use reinforcement learning to figure out the thrust values and gimbal angles for the flip up sequence. We chose to do this since we thought that it would be very hard to solve our problem&mdash;especially the flip up to the wall&mdash;using classical controls or other methods, and it was a learning goal for multiple people on our team to try to use reinforcement learning to train a model.</p>
 
 <h3>Major components and how they fit together</h3>
 <svg class="diagram" viewBox="0 0 860 340" role="img" aria-label="System diagram. A physics teacher controller trains an imitation network, which reinforcement learning on contact forces improves into the flip controller. The imitation network is also frozen inside the motion controller, which learns ten values to drive, climb and hold. Everything runs on a simulated robot built from measured values, in PhysX on the Unity cluster and in Isaac Lab.">
@@ -100,260 +87,177 @@
     <path d="M640 198 H668"/>
   </g>
 </svg>
-<p class="caption">Each stage starts from the one before it. Every stage trains and is tested in simulation.</p>
+<p class="caption">How the parts of our system connect.</p>
 
 <ol>
-<li><strong>Simulated robot.</strong> We built a model of our robot from real measurements. We weighed the parts, measured the pitch inertia and propeller thrust, and took the layout from our CAD. The measured robot weighs 2.63 kg, and each propeller can push with 25.2 N, so together they push with about twice the robot's weight.</li>
-<li><strong>Simulators.</strong> This is where the robot practices. We used two. Isaac Lab runs 4,096 robots at once, which helps when a controller needs a lot of practice. Our PhysX setup on Olin's Unity compute cluster measures the force on each wheel 1,000 times per second, so we can tell whether the robot is really pressed against the floor and the wall.</li>
-<li><strong>Policy.</strong> The policy is the neural network that controls the robot. It takes in information such as the robot's tilt, how fast it is rotating, and where its goal is. It decides where to point the propellers and, for driving and climbing, how hard to push. For the flip, thrust stays fixed and the policy only controls the angles.</li>
-<li><strong>Reward.</strong> The reward is the score that teaches the policy. For driving, the robot scores by reaching the target and stopping. For the flip, it scores by reaching vertical while keeping its wheels pressed. For climbing and holding, it scores by staying close to the goal height. Crashing lowers the score.</li>
-<li><strong>Training methods.</strong>
-<ul>
-<li><em>PPO</em> is a reinforcement learning method. Thousands of robots try different actions, and actions that score well become more likely. We used it to learn driving to a point and our from-scratch attempts at the whole flip in Isaac Lab.</li>
-<li><em>Imitation learning</em> teaches a network by example. Our flip network first learned to copy a controller we designed by hand from physics equations.</li>
-<li><em>Policy search</em> makes small random changes to a controller, tests each version, and keeps the best. We used it to improve the flip network and to tune climbing and holding.</li>
-</ul></li>
-<li><strong>Sanity tests.</strong> Scripted checks that the physics and rewards make sense before we spend hours training. For example, if the propellers stop while the robot is on the wall, it should fall.</li>
+<li><strong>Simulated robot:</strong> We created a URDF model of our robot. We weighed the parts, measured the thrust, and took the general shape from our CAD. The measured robot weighs 2.63 kg, and each propeller can push with 25.2 N. Together they push with about twice the robot's weight, which gives it enough force to climb.</li>
+<li><strong>Simulation:</strong> This is where the robot practices. We use two. Isaac Lab runs 4096 robots at once, which is useful when a controller needs a lot of practice. Our PhysX simulation runs on the Unity cluster and measures the force on each wheel, which helps us see whether the robot is really pressed against the floor and the wall.</li>
+<li><strong>The policy:</strong> The policy is the neural network that controls the robot. It takes information such as the robot's tilt, how fast it's rotating, and where its goal is. It then decides where to point the propellers and for driving and climbing, how hard to push. For the flip, the thrust stays fixed and the policy only controls the angles.</li>
+<li><strong>Reward:</strong> The reward is the score that teaches the policy. A reward turns what we want into a score. For driving, the robot scores by reaching the target and stopping. For the flip, it scores by reaching vertical and keeping its wheels pressed. For climbing and holding, it scores by staying close to the goal height. Crashing lowers the score.</li>
+<li><strong>The training methods:</strong>
+<ol type="a">
+<li>PPO is a reinforcement learning method. Thousands of robots try different actions, and the ones that score well become more likely. We used it for driving and for learning the whole floor to wall flip in Isaac Lab.</li>
+<li>Imitation learning teaches a network by example. Our flip network first learned to copy a controller we designed by hand using physics equations.</li>
+<li>Policy search makes small random changes to a controller, tests each version, and keeps the best. We used it to improve the flip network and to tune climbing and holding.</li>
+</ol></li>
+<li><strong>Sanity tests:</strong> Basic tests to make sure the physics and rewards make sense, like if the props stop when the robot is on the wall, it should fall.</li>
 </ol>
 
 <h3>Videos</h3>
 <div class="gallery">
-<figure><video src="assets/videos/analytical-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption><strong>Hand-designed teacher.</strong> Reaches vertical in 0.93 s with realistic motor limits.</figcaption></figure>
-<figure><video src="assets/videos/imitation-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption><strong>Imitation network.</strong> The network flips the robot by itself in 0.91 s.</figcaption></figure>
-<figure><video src="assets/videos/contact-rl-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption><strong>Contact-force RL.</strong> Slower (1.43 s), but keeps both wheel pairs pressed for more of the flip.</figcaption></figure>
-<figure><video src="assets/videos/stationary-wall-hold.mp4" controls muted playsinline preload="metadata"></video><figcaption><strong>Wall hold.</strong> Holds still for 8 s with 0.82 mm maximum drift (real time).</figcaption></figure>
-<figure><video src="assets/videos/wall-climb.mp4" controls muted playsinline preload="metadata"></video><figcaption><strong>Wall climb.</strong> Climbs from 0.71 m to a commanded 1.30 m and settles.</figcaption></figure>
-<figure><video src="assets/videos/floor-3m.mp4" controls muted playsinline preload="metadata"></video><figcaption><strong>Floor drive.</strong> Drives 3 m forward and brakes near the goal.</figcaption></figure>
+<figure><video src="assets/videos/analytical-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption>Hand-designed physics controller flip</figcaption></figure>
+<figure><video src="assets/videos/imitation-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption>Imitation network flip</figcaption></figure>
+<figure><video src="assets/videos/contact-rl-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption>Contact-force RL flip</figcaption></figure>
+<figure><video src="assets/videos/stationary-wall-hold.mp4" controls muted playsinline preload="metadata"></video><figcaption>Eight-second wall hold</figcaption></figure>
+<figure><video src="assets/videos/wall-climb.mp4" controls muted playsinline preload="metadata"></video><figcaption>Climb to 1.30 m on the wall</figcaption></figure>
+<figure><video src="assets/videos/floor-3m.mp4" controls muted playsinline preload="metadata"></video><figcaption>3 m floor drive</figcaption></figure>
 </div>
-<p class="muted">Flip clips play at quarter speed. All videos are from simulation.</p>
-<p class="todo">TODO: add a photo or video of the real robot flipping onto the wall with the hand-written controller (mentioned in section 4). Real hardware footage is the most convincing thing you can show.</p>
+<p class="muted">The flip clips play at quarter speed. All videos are from simulation.</p>
+<p class="todo">TODO: add a photo or video of the real robot flipping onto the wall with our hand-written controller.</p>
 
 <!-- ============================================================ -->
 <h2 id="architecture">2. System architecture</h2>
 
-<p>Our final flip controller is built in three stages, each starting from the one before. We got here after our first approach, learning the whole flip from scratch with PPO, didn't converge (see <a href="#ppo">Learning from scratch</a> below).</p>
+<h3>Final trained model approach</h3>
 
-<h3>Stage 1: Imitation pretraining</h3>
-<p>Learning to get from the ground onto the wall from scratch with a reinforcement learning reward was extremely difficult for us. We tried several reward functions and could not get one to converge reliably. So we changed our approach: we first trained the controller by imitation (also called behavior cloning), then used reinforcement learning to improve it.</p>
-<p>Imitation learning is usually used in robotics for tasks like dexterous manipulation, where a person teleoperates a robot and a model learns from the recorded data. We scaled this idea down by using physics as our demonstrator. In our Quantitative Engineering Analysis class we had already derived the robot's equations of motion with Lagrangian mechanics. From these we built a <strong>teacher controller</strong>: a PD controller picks how the robot should rotate, and a constrained optimizer (SLSQP) picks gimbal angles that produce that rotation while keeping both wheel loads positive. The teacher's answers became the "answer key" for the network.</p>
-<ul>
-<li><strong>Network:</strong> a small multilayer perceptron (MLP) that runs at 100 Hz.</li>
-<li><strong>Inputs:</strong> pitch, pitch rate, the previous rear and front gimbal commands, and a flag that says whether a previous command exists.</li>
-<li><strong>Outputs:</strong> rear and front gimbal angles, clipped to the servo limits. Thrust is fixed at 24.525 N per propeller.</li>
-<li><strong>Data:</strong> 18,000 labeled states from perturbed 30-tick histories around two recorded teacher flips, plus 1,800 separate validation states. Two complete flips (one with realistic actuator limits, one at 2,000 Hz physics) were held out entirely for testing.</li>
-</ul>
+<h4>1) Pre-training</h4>
+<p>The act of training our model to learn from scratch how to go from the ground onto the wall was extremely difficult for us to use a reinforcement learning reward function to do. We tried various approaches and in the end could not get a reward function to successfully converge at a high rate. As a result, we changed our approach to using imitation or behavior cloning based learning at the start phase of training our controller before performing reinforcement learning for behavior optimization.</p>
+<p>Imitation learning is a form of deep learning generally used in robotics for things like dexterous manipulation where a human being may teleoperate a robot and record joint data and camera data to teach some sort of transformer based model to associate trends between these things. We scaled down this approach to work for our problem by using physics to serve as our demonstration dataset. Essentially, we took physics equations which described the motion of our project for a given state, then told our controller, which is a neural network, to learn how to predict that value given a state during supervised learning. We previously solved the dynamics of our project for our Quantitative Engineering Analysis class and were able to pull our final ordinary differential equation to get the correct thrust vector values we needed to go from a given state off the wall onto the wall. For the sake of brevity we will not go deeply into depth as to how we derived the ordinary differential equation, but we used Lagrangian mechanics to model the energy of the system to get our equations of motion. These equations then served as the &ldquo;answer key&rdquo; for our neural network to gain a meaningful initial understanding of how our controller should behave in the world.</p>
 
-<h3>Stage 2: Contact-force reinforcement learning</h3>
-<p>The imitation network flips about as well as the teacher, but no better. The teacher's optimizer picks one specific feasible answer at each step because that's what we could solve, not the best possible flip. We used reinforcement learning to push the network beyond the teacher.</p>
-<p>During the flip, the only thing keeping the robot on the wall is the force pressing it into the wall, and the only thing keeping it on the floor is the force pressing it into the floor. These forces should never reach zero, and the more margin the better. Adding this to the physics approach would make the optimization even more constrained, and it might not solve in real time. Instead, we rewarded the network directly for keeping contact force above a threshold:</p>
-<p class="formula">Reward = 4 × (reached vertical) + (pitch progress, 0 to 1) + 2 × (fraction of time both contact thresholds are met) + (average contact quality, 0 to 1) − 3 × (body collision) − 1 × (tipped sideways more than 5°)</p>
-<p>The thresholds are at least 5 N on the rear wheels from the floor and at least 10 N on the front wheels from the wall, at the same time. Contact quality uses whichever wheel pair is doing worse, so the robot can't make up for a weak push on the wall by pushing extra hard on the floor. Forces come from the simulator's contact sensors at every 1 ms physics step.</p>
-<p>To optimize this reward we used <strong>episodic policy search</strong>. Each round makes small random changes to eight values in the network's last layer (both output biases and the three largest weights for each gimbal), runs a flip with each version, keeps the two best, and repeats with smaller changes. The rest of the network stays frozen so it doesn't forget what it learned from the physics. We finished with a <strong>cross-profile check</strong>: a candidate only qualifies if it reaches vertical with both realistic and ideal actuators.</p>
+<h4>2) Contact-force training</h4>
+<p>After feeding our neural network the &ldquo;answer key&rdquo; to how the physics tell it to behave in the situation, we get a base model that responds to the environment in a satisfactory way to flip onto the wall. For an initial approach this model is about good enough. It behaves around just as well as a physics based controller but no better, wasting the potential extra benefits of deep learning based approaches. Thus, to make the model even better, we then performed reinforcement learning to make sure the model made firmer contact with the wall and floor throughout the transition. Our physics based approach uses constrained optimization to solve the ODE and as a result we pick out one specific potential answer to the problem to keep it easy for us to solve. But this solution is by no means the overall optimal solution, it was just the easiest one we could solve. As a result, in order to make the deep learning controller better than the physics based approach, we used reinforcement learning to incentivize the model to make greater contact with the wall and floor through the ground to wall transition.</p>
+<p>First, let me explain why having greater force on the ground and wall is important. During the ground to wall transition, the only thing keeping the chassis attached to the wall and not slipping off it, is force going in the wall, and the only thing keeping the chassis on the ground, is force on the ground. Therefore, these values should never slip below 0, but to be safe, the more reasonably large we can keep these values, the better. Using the physics based approach to solve this would require an even more constrained optimization which potentially may not converge in real time, therefore using deep learning to approach solving this problem could mitigate that risk. As a result, we use reinforcement learning to incentivize the model with positive rewards for successfully maintaining contact on the wall and floor above a threshold.</p>
+<p class="formula">Reward = 4 × (reached vertical) + (pitch progress from 0 to 1) + 2 × (fraction of time both contact thresholds are met) + (average contact quality from 0 to 1) − 3 × (body collision) − 1 × (tipping sideways more than 5 degrees)</p>
+<p>The contact thresholds are at least 5 N from the rear wheels on the floor and at least 10 N from the front wheels on the wall, at the same time. Contact quality is based on whichever pair of wheels is doing worse, so the model cannot make up for a weak push on the wall by pushing extra hard on the floor.</p>
+<p>To optimize this reward we used policy search. Essentially, we make small random changes to eight values in the last layer of the network, run the flip with each version, keep the two best, and repeat with smaller changes. The rest of the network stays frozen so that it does not forget what it learned from the physics.</p>
 
-<h3>Stage 3: Motion training</h3>
-<p>After the flip, the robot also needs to move along a surface and stop where we tell it. We use one controller for driving on the floor, climbing to a height on the wall, and holding still, because one goal of using learning was to reduce the number of separate controllers the robot needs.</p>
-<ul>
-<li><strong>Inputs:</strong> distance to the goal, velocity, pitch and pitch rate, accumulated error over time, and the previous gimbal commands.</li>
-<li><strong>Outputs:</strong> both gimbal angles and both thrust values. Unlike the flip, thrust is not fixed here.</li>
-</ul>
-<p>Instead of training a new network from scratch, we built the controller around physics we already knew. It calculates how hard to push toward the goal, adds the thrust needed to fight gravity, and adds extra force to keep the wheels pressed into the surface. It combines this with the frozen imitation network from stage 1, leaving only <strong>ten values</strong> to learn, such as how aggressively it moves toward the goal and how hard it pushes into the surface.</p>
-<p>We trained these ten values with the same policy search as stage 2, using one floor goal and one wall goal per round. The reward gives points for being close to the goal, ending near it, and staying settled during the last 0.75 s. It takes points away for moving too fast at the end, leaving the surface, or colliding. A second round of training for holding still on the wall adjusted only one value: how much upward thrust balances gravity.</p>
-
-<h3 id="ppo">Learning from scratch with PPO (Isaac Lab)</h3>
-<p>In parallel, we trained policies from scratch with PPO (via the RSL-RL library) in Isaac Lab, using the measured 2.63 kg robot and 4,096 simulated robots at a time.</p>
-<ul>
-<li><strong>Drive to a point:</strong> the robot steers its front wheels and uses the propellers to reach a random floor target and stop.</li>
-<li><strong>Floor-to-wall flip from scratch:</strong> the robot starts on the floor and must drive to the wall, flip and land. This is the version that kept finding shortcuts in our rewards, which led us to the staged approach above.</li>
-</ul>
+<h4>3) Motion training</h4>
+<p>After the flip, our robot also needs to be able to move along a surface and stop where we tell it to. As a result, the last part of our training focuses on driving a set distance on the floor, climbing to a set height on the wall, and holding still on the wall. We use one controller for all three, because a large motivation for using deep learning to solve this problem was to simplify the number of controllers that would need to run on the robot for different states. Our motion controller takes in the distance to the goal, its velocity, its pitch and pitch rate, its accumulated error over time, and its previous gimbal commands. It then outputs both gimbal angles and both thrust values. This is different from the flip, where the thrust is fixed and only the angles change.</p>
+<p>Instead of training a whole new neural network, we built the controller around physics we already knew. It calculates how hard to push towards the goal, adds the thrust needed to fight gravity, and adds extra force to keep the wheels pressed into the surface. We then combine this with our pretrained flip network, which stays frozen, and leaves only ten values for the controller to learn. These values control things like how aggressively it moves towards the goal and how hard it pushes into the surface. To train these ten values we used the same type of policy search as our contact-force training. In each round we tried several slightly different versions of the controller on one floor goal and one wall goal, averaged the two best, and searched again with smaller changes. The reward gives points for being close to the goal, for ending near it, and for staying settled during the last 0.75 seconds. It takes away points for moving too fast at the end, leaving the surface, or colliding. We then tested the controller on six goals it had not seen before, and it settled at three of them. This was the same number as before training, but it became more accurate on the two longest moves. For example, its error on a 3 m drive went from about 15 cm to 0.1 cm, although it had not fully settled by the end. We then did a second round of training only for holding still on the wall. Here we only had to adjust one value, which is how much upward thrust the controller uses to balance gravity. This made a large difference. Over an eight second hold, the most the robot drifted went from about 28 mm to less than 1 mm at both heights we tested. However, the robot became slightly worse at the 3 m drive, ending 2.5 cm away instead of 0.1 cm.</p>
 
 <h3>Code organization</h3>
-<p>The code is split by training stage. Each stage saves its own model, so we can always compare a new model with the one before it.</p>
-<div class="table-wrap">
-<table>
-<tr><th>Folder</th><th>What it contains</th></tr>
-<tr><td><code>pretraining/</code></td><td>The physics teacher (<code>teacher/</code>), the label generator, and the imitation network and its training script.</td></tr>
-<tr><td><code>contact_rl/</code></td><td>Loads the pretrained network and improves it with contact-force policy search. Includes the saved RL checkpoint and evaluation results.</td></tr>
-<tr><td><code>goal_rl/</code></td><td>The motion controller (frozen flip network plus ten learned values), its training, and the wall-hold results.</td></tr>
-<tr><td><code>src/wall_street_rl/</code></td><td>The Isaac Lab robot model and PPO tasks: the from-scratch flip (<code>wall_climb_direct</code>) and drive to a point (<code>drive_to_point_direct</code>).</td></tr>
-<tr><td><code>scripts/</code></td><td>Physics sanity tests, reward checks, evaluation and video recording.</td></tr>
-<tr><td><code>cluster/</code></td><td>Scripts for running training jobs on the Unity cluster.</td></tr>
-</table>
-</div>
+<p>Our code is split up by each stage of training. The <code>pretraining</code> folder has our physics based controller, the script that creates essentially an answer key, and the neural network that learns from it. The <code>contact_rl</code> folder loads that pretrained network and improves it using contact forces. The <code>goal_rl</code> folder has our motion training environment, which builds on the pretrained network. Each stage saves its own version of the model, so we can always go back and compare a new model to the one before it. Our original attempts at learning the full ground to wall transition from scratch are in the <code>src</code> folder.</p>
 
 <h3>Key design choices and their implications</h3>
-<ul>
-<li><strong>Start with imitation instead of learning from scratch.</strong> From scratch, the robot almost never completed a flip by chance, so it had little to learn from. It also kept finding shortcuts in our rewards, such as parking at the wall or shooting up it without landing. Using our physics equations as an answer key gave us a network that could flip before we had a perfect reward. <em>Implication:</em> the network inherits any mistakes in our equations.</li>
-<li><strong>Train only a small part of each model with RL.</strong> We changed eight values for the flip and ten for motion, and kept everything else frozen. This made training simpler and protected what the model already knew. <em>Implication:</em> the model can only adjust behavior it already has, which limits how much it can improve.</li>
-<li><strong>Reward contact force directly, not just reaching the wall.</strong> This raised the share of the flip with both wheel pairs pressed from 13% to 44%. <em>Implication:</em> the flip got slower (0.91 s to 1.43 s), and the model became specialized to the motors it trained with. It didn't finish the flip with ideal motors, so the cross-profile check selected the original imitation network, and the motion controller uses that network too.</li>
-<li><strong>Train the flip and motion separately.</strong> This let us work on each problem alone and made it easier to find what was going wrong. <em>Implication:</em> we don't yet have one continuous run. The flip starts with the front wheels already at the wall, and climbing starts with the robot already upright.</li>
-<li><strong>Start the flip from wheel contact instead of IR sensors.</strong> We removed the IR sensors from the policy inputs and start the flip when the front wheels touch the wall. This simplified both the model and the hardware.</li>
-</ul>
+<p>Our biggest design choice was to start with imitation learning instead of learning from scratch. When we started from scratch, the robot almost never completed a flip by chance, so it had very little to learn from. It also kept finding shortcuts in our reward functions, such as parking at the wall or shooting up it without landing. By using our physics equations as the answer key, we were able to get a model that could flip without designing a perfect reward function first. The implication of this is that our model depends on our equations. If the equations are missing something about the real world, our model starts out with the same mistake.</p>
+<p>Another key choice was to only train a small part of each model during reinforcement learning. We changed eight values for the flip and ten for motion, and kept everything else frozen. This made training much simpler and protected what the model had already learned. However, it also limits how much the model can improve, since it can only make adjustments to the behavior it already has.</p>
+<p>We also chose to reward contact force directly instead of only rewarding the robot for reaching the wall. This led to a controller that kept both pairs of wheels pressed for 44% of the flip instead of 13%. The tradeoff is that the flip became slower, going from 0.91 seconds to 1.43 seconds. The model also became too specialized for the motors it trained with, and it did not complete the flip when we tested it with ideal motors. As a result, our motion controller uses the original pretrained network instead of the contact force one.</p>
+<p>Finally, we chose to train the flip and motion separately. This let us work on each problem by itself and made it easier to figure out what was going wrong. The implication is that we do not yet have one continuous run. Our flip starts with the front wheels already at the wall, and our climbing starts with the robot already upright.</p>
 
-<h3>What we might have done differently</h3>
-<p>We should have thought more carefully about how to break the problem into smaller pieces for training. This is called <em>curriculum learning</em>: the model solves progressively harder versions of a problem. A full ground-to-wall flip is a lot to learn in one go, but going from a 45° tilt to flat on the wall might have been learnable. Starting from there, the model could then have learned 15° to 90°, and then 0° to 90°. That idea didn't occur to us early on, and we spent a lot of time tweaking reward functions without a clear sense of what would make training converge.</p>
-<p>Pretraining gave us a working controller, but it also built in one specific solution from a constrained optimizer. The real promise of reinforcement learning is to define the problem and let the model find the best solution itself. Our final result improves a physics-based solution, but it didn't discover a better solution from scratch.</p>
-<p>We also ended up with two robot models. The flip and motion experiments in PhysX use an earlier 4 kg CAD-scaled chassis, while the Isaac Lab tasks use the newer measured 2.63 kg robot. Building on one measured model from the start would have made the results easier to combine.</p>
+<h3>What might we have done differently?</h3>
+<p>For starters, we think we should have thought more deeply about how we could have broken the problem up for training. Traditionally, this is called curriculum learning, where you gradually solve a harder and harder problem in order to scaffold the learning of your model. The reason we do this is because the jump to something like a ground to wall flip up is a lot to learn in one training environment and session, but maybe the gap between being at a 45 degree incline and flattening onto the wall could have been learnable in one session. Then, in another session, using its new understanding of the world and physics, maybe it could have then learned to go from 0-90 or maybe 15-90. But using such scaffolding never really occurred to us originally and we kept tweaking things in our reward function almost aimlessly without knowing what could cause the final model to converge.</p>
+<p>In order to address this we did do our pretraining on the controller, which led to a final working model, however we have essentially embedded the kinematics of one very specific constrained optimization solution to begin, instead of using the real benefit of unsupervised learning which is to define the problem and let the model figure out the optimal solution on its own. As a result, our working solution is still quite unsatisfactory for the problem as we were able to optimize a physics based solution for our purposes, but not find the optimal physics based solution from the very start on our own.</p>
 
 <!-- ============================================================ -->
 <h2 id="evaluation">3. System evaluation</h2>
 
-<h3>How we know it works</h3>
-<p>Our system is built in stages, and each model learns from the one before it. If the teacher were wrong, the student would learn the wrong thing, and every stage after it would be wrong too. So we checked each stage on its own before moving on.</p>
-
-<p><strong>Teacher.</strong> The teacher's job is to rotate the robot from a 5° tilt to vertical while keeping the rear wheels on the floor and the front wheels on the wall. We checked two things. In simulation with realistic motor limits, it reached vertical in 0.93 s. And using our physics equations to calculate the wheel loads at every control step, it kept both predicted loads at or above our 2 N minimum on all 221 steps across two full flips. This told us its answers were good ones to learn from.</p>
-
-<p><strong>Imitation network.</strong> The network's job is to copy the teacher, so we measured how close its gimbal angles were to the teacher's.</p>
-<div class="table-wrap">
-<table>
-<tr><th>Held-out test</th><th>Control steps</th><th>Error (rear / front) given the teacher's previous command</th><th>Error (rear / front) given its own previous command</th></tr>
-<tr><td>Realistic actuators</td><td>94</td><td>0.78° / 0.73°</td><td>3.74° / 2.16°</td></tr>
-<tr><td>Ideal actuators, 2,000 Hz physics</td><td>127</td><td>0.04° / 0.41°</td><td>0.27° / 2.10°</td></tr>
-</table>
-</div>
-<p>On 1,800 validation states it was off by about half a degree on average. But in a real flip, the network uses its <em>own</em> last command to decide the next one, so small mistakes can build up. Tested that way, its average error stayed under 4°, but its largest single mistake was about 24°. The most important test was therefore to let the network control the robot by itself: it reached vertical in 0.91 s, about the same as the teacher. That showed it had learned to flip, not just to match numbers. It was less careful than the teacher, though. Our equations predicted its wheel load would fall below 2 N on 30 of the 221 steps, which is why we added contact-force training.</p>
-
-<p><strong>Contact-force RL.</strong> Here we didn't rely on our equations. We measured the actual wheel forces in the simulator 1,000 times per second, on three runs with sensor noise the model hadn't seen in training.</p>
-<div class="table-wrap">
-<table>
-<tr><th>Policy</th><th>Reached vertical</th><th>Both thresholds met</th><th>Floor threshold met</th><th>Wall threshold met</th><th>Mean time</th></tr>
-<tr><td>Imitation network</td><td>3 / 3</td><td>12.6%</td><td>86.7%</td><td>14.5%</td><td>0.91 s</td></tr>
-<tr><td>Contact-force RL</td><td>3 / 3</td><td>43.9%</td><td>98.3%</td><td>44.8%</td><td>1.43 s</td></tr>
-</table>
-</div>
-<img class="full" src="assets/contact_force_flip.png" alt="Three stacked plots over 1.5 seconds comparing the imitation network and the contact-force RL policy during a flip. Top: pitch rises to 90 degrees, in 0.9 s for imitation and 1.5 s for RL. Middle: floor force on the rear wheels stays above 5 N for most of the RL flip but drops to zero repeatedly after 0.7 s for imitation. Bottom: wall force on the front wheels is spiky for both, but the RL policy holds it above 10 N from about 1.1 s to the end.">
-<p class="caption">Measured wheel forces during one held-out flip. The RL policy is slower but keeps the wheels pressed for more of the flip.</p>
-<p>This showed us the reward was teaching what we wanted. With ideal actuators, however, the RL policy timed out after 5 s without finishing the flip, while the imitation network still finished in 1.24 s. The RL policy had overfit to the actuators it trained on.</p>
-
-<p><strong>Motion controller.</strong> We counted a move as successful only if the robot ended within 5 cm of the goal <em>and</em> stayed nearly still for the last 0.75 s. This was strict on purpose: a robot that passes through its goal without stopping hasn't really reached it.</p>
-<div class="table-wrap">
-<table>
-<tr><th>New goal</th><th>Result</th></tr>
-<tr><td>Drive backward 1.25 m</td><td>Pass</td></tr>
-<tr><td>Climb to 1.30 m</td><td>Pass</td></tr>
-<tr><td>Climb down to 0.85 m</td><td>Pass</td></tr>
-<tr><td>Drive 3 m</td><td>Fail: ended 0.1 cm from the goal (was 15 cm before training) but hadn't settled in time</td></tr>
-<tr><td>Drive 0.65 m</td><td>Fail: still moving at the end</td></tr>
-<tr><td>Climb to 2.75 m</td><td>Fail: stopped 7 cm too high</td></tr>
-</table>
-</div>
-<p>Training made the two longest moves more accurate but the 0.65 m move worse, so the controller passed three of six goals both before and after training.</p>
-<p><strong>Wall hold.</strong> After the one-value hold training, the robot stayed within tolerance on every physics step of an 8-second hold at both test heights.</p>
-<div class="table-wrap">
-<table>
-<tr><th>Hold height</th><th>Peak error before</th><th>Peak error after</th></tr>
-<tr><td>0.762 m</td><td>27.81 mm</td><td>0.73 mm</td></tr>
-<tr><td>1.962 m</td><td>28.32 mm</td><td>0.82 mm</td></tr>
-</table>
-</div>
+<h3>How do we know our system works as designed?</h3>
+<p>Our final system is built in stages, where each model learns from the one before it. As a result, we checked each stage by itself before moving on to the next one. If our teacher was wrong, our student would learn the wrong thing, and everything after it would be wrong too.</p>
+<p>For our teacher model, the way we knew that it worked was by seeing that it did its job properly. The goal of the teacher is to rotate the gimbals so that the robot goes from tilted 5 degrees to vertical, while keeping the rear wheels pressed on the floor and the front wheels pressed on the wall. We checked two things. First, we ran it in simulation to see if the robot actually reached vertical. With realistic motor limits, it did, in 0.93 seconds. Second, we used our physics equations to calculate the force on the wheels at every control step. Across two full flips, the teacher kept both predicted wheel loads at or above our 2 N minimum on all 221 control steps. This told us that the answers we were about to give our neural network were good ones to learn from.</p>
+<p>Our student model's job is to copy the teacher, so we measured how close its gimbal angles were to the teacher's angles. On 1,800 examples that it did not train on, it was off by about half a degree on average. However, this alone does not prove that it works. In a real flip, the student uses its own last command to decide its next one, which means that small mistakes can build up over time. When we tested it this way on two flips it had never seen, its average error was still less than 4 degrees, but its largest mistake was about 24 degrees.</p>
+<p>As a result, the most important test was to let the student control the robot by itself. It reached vertical in 0.91 seconds, which is about the same as the teacher. This is how we knew that it had learned how to flip, and not just how to match numbers. It was not as careful as the teacher, though. Our equations predicted that its wheel load would fall below 2 N on 30 of the 221 control steps, and this is why we added contact force training.</p>
+<p>The goal of our contact force model is to flip the robot while keeping both pairs of wheels pressed harder. Here we did not rely on our equations. Instead, we measured the actual force on the wheels 1,000 times per second in the simulator. We then compared it to the student model on three runs with sensor noise that it had not seen in training. Both models reached vertical all three times, but the contact force model kept both pairs of wheels above our force targets for 44% of the flip, compared to 13% for the student. This showed us that our reward was teaching the robot what we wanted it to.</p>
+<img class="full" src="assets/contact_force_flip.png" alt="Three stacked plots over 1.5 seconds comparing the copied controller and the fine-tuned policy during a flip. Top: pitch rises to 90 degrees, in 0.9 s for the copied controller and 1.5 s for the fine-tuned policy. Middle: force on the rear wheels from the floor stays above 5 N for most of the fine-tuned flip but drops to zero repeatedly after 0.7 s for the copied controller. Bottom: force on the front wheels from the wall is spiky for both, but the fine-tuned policy holds it above 10 N from about 1.1 s to the end.">
+<p class="caption">Measured wheel forces during a flip: imitation network vs. contact-force model.</p>
+<p>The goal of our motion model is to move to a position and stay there. We counted a move as successful only if the robot ended within 5 cm of the goal and stayed nearly still for the last 0.75 seconds. This was a strict test on purpose, because a robot that passes through its goal without stopping has not really reached it. Our model passed three of six new goals. For holding still on the wall, it passed at both heights we tested and drifted less than 1 mm over eight seconds.</p>
 <img class="full" src="assets/stationary-holds.png" alt="Height error over eight seconds at 0.762 m and 1.962 m, comparing the navigation policy before and after wall-hold training">
-<p class="caption">Height error during 8-second holds, before and after hold training.</p>
-<p>The tradeoff: after hold training, the 3 m floor drive ended 2.54 cm short instead of 0.1 cm.</p>
+<p class="caption">Height error during eight-second wall holds, before and after hold training.</p>
 
-<h3>Unit tests</h3>
-<p>A neural network will learn from whatever physics we give it, even if those physics are wrong. Before trusting anything a model learned, we checked that the simulation itself made sense. Our physics tests (<code>scripts/smoke_test.py</code>) give 32 simulated robots a fixed, scripted command whose outcome we already know, then check that the simulator agrees. None of them use a trained model.</p>
-<div class="table-wrap">
-<table>
-<tr><th>Test</th><th>Scripted command</th><th>Expected result</th></tr>
-<tr><td>Wall, props off</td><td>Zero thrust</td><td>Falls off the wall</td></tr>
-<tr><td>Wall, thrust above weight</td><td>Push up and into the wall</td><td>Climbs and stays on the wall</td></tr>
-<tr><td>Wall, thrust below weight</td><td>Push up and into the wall, weaker</td><td>Slides down, slower than free fall</td></tr>
-<tr><td>Floor roll</td><td>Push forward and down</td><td>Rolls on its unpowered wheels and stays on the ground</td></tr>
-<tr><td>Servo limit</td><td>Tilt command past the servo range</td><td>Servo stops at its ±150° limit</td></tr>
-</table>
-</div>
-<p class="todo">TODO: add the measured result for each test (re-run <code>scripts/smoke_test.py</code> on the current measured robot; see notes).</p>
-<p>These tests found a real bug. When we first ran them in PhysX, the robot climbed much less than expected. One setting was in the wrong units: we had capped how fast the robot's parts could spin at 100, meaning radians per second, but PhysX reads that number as degrees per second. The wheels could barely turn, so the robot was dragging itself up the wall instead of rolling. Fixing the units fixed the climb.</p>
-<p>We learned two things. First, a test is only as good as its passing score. Our climbing test originally passed with the bug because its bar was too low. We made the climbing and rolling thresholds stricter, then put the bug back on purpose to confirm both tests now fail. Second, it helps to compare two simulators. We ran the same tests in Newton, the other physics engine Isaac Lab supports, and got nearly the same answers, which made us much more confident in our environment.</p>
-<p>We also have a pytest unit test (<code>tests/test_registration.py</code>) that checks every training task is registered with the right environment and training configuration.</p>
-
-<h3>Integration tests</h3>
-<p>These check that several parts work together, without a trained policy:</p>
+<p>Almost all of the values are based on our real robot, which is another reason we're confident in our model. However, there were still a couple of things we estimated. We estimated the motor spin up time and the friction of the wheels. We were never able to calculate the friction coefficient of our actual robot's rubber band wheels, so we made a conservative estimate of 0.4. The real values for our robots are listed below:</p>
+<p><strong>Mass and inertia:</strong> These values were measured using a scale accurate to the gram.</p>
 <ul>
-<li><strong>Steering</strong> (<code>scripts/smoke_test_drive.py</code>): propellers push while the front wheels steer. Driving straight should go straight, and full left or right lock should turn on a circle close to the bicycle-model radius. The measured radius was 0.80 m against a predicted 0.73 m. Commands past ±35° should stop at the steering limit.</li>
-<li><strong>Flip reward</strong> (<code>scripts/check_flip_reward.py</code>), run before every training run: (1) no free reward, so a do-nothing step right after reset earns about zero from every starting position; (2) a robot that falls back to the floor mid-flip loses reward; (3) a robot that has already landed earns no extra landing reward for staying landed. These checks target the reward loopholes we saw the policy exploit.</li>
-<li><strong>Closed-loop evaluation</strong> (<code>scripts/evaluate*.py</code>, <code>contact_rl/report.py</code>): run a trained policy end to end in the simulator and record success, wheel forces, collisions and timing. Every number on this page comes from these scripts.</li>
+<li>Total mass: 2.63 kg</li>
+<li>Pitch inertia: 0.0657 kg·m²</li>
+<li>Wheel + mount mass: 0.112 kg</li>
+<li>Motor (×2): 0.112 kg</li>
+<li>Propeller (×2): 0.026 kg</li>
+<li>Rest of chassis: 1.888 kg (derived from rest of the parts)</li>
 </ul>
-
-<h3>Experiments with PPO from scratch</h3>
-<p><strong>Driving to a point.</strong> 1,024 simulated robots each started facing a random direction, with a target 0.5 to 2.5 m away.</p>
-<div class="table-wrap">
-<table>
-<tr><th>Measure</th><th>Result</th></tr>
-<tr><td>Ended within 0.5 m of the target</td><td>79%</td></tr>
-<tr><td>Stopped within 15 cm of the target</td><td>26%</td></tr>
-<tr><td>Tipped over, flew, or left the area</td><td>6%</td></tr>
-</table>
-</div>
-<p>The robot usually finds the target. Stopping on it is the hard part, because it has no brakes and has to push backward with the propellers to stop.</p>
-
-<p><strong>Floor-to-wall flip.</strong> 512 robots started on the floor and had to drive to the wall, flip and land. In our best measured version, 43% tilted past 80° but only 12% landed on the wall. These runs also showed us when the robot was finding shortcuts. With our first reward, 84% of robots ran out of time without trying to flip. A later version shot up the wall on its front wheels, and none of the robots we tested landed.</p>
-<img class="full" src="assets/training_curves.png" alt="Two line charts over 1500 training iterations. Left: mean episode reward rises from about -9 to about 18. Right: the share of episodes ended by props hitting the wall, flipping the wrong way, and falling off the wall drops to under 5 percent; episodes ended by losing all contact drop from about 44 percent to about 15 percent.">
-<p class="caption">PPO training for the from-scratch flip. The policy learns to stop hitting the wall, flipping the wrong way, and falling off, but still often loses contact with both surfaces.</p>
-
-<h3>Our goals versus what we achieved</h3>
-<div class="table-wrap">
-<table>
-<tr><th>Goal</th><th>Status</th><th>Notes</th></tr>
-<tr><td>Flip reward on the measured robot, in the same project as driving to a point</td><td>Done</td><td>Both Isaac Lab tasks use the measured 2.63 kg robot.</td></tr>
-<tr><td>Start the flip from front-wheel contact instead of IR distance</td><td>Done</td><td>Removed the IR sensors as policy inputs.</td></tr>
-<tr><td>At least half of floor starts land on the wall</td><td>Not met</td><td>12% from scratch with PPO. The staged flip reaches vertical 3/3 from a 5° start at the wall.</td></tr>
-<tr><td>Rerun the PhysX flip controller with the measured robot</td><td>Not done</td><td>The staged flip still uses the 4 kg chassis.</td></tr>
-<tr><td>Drive-to-point success of at least 50%</td><td>Not met</td><td>26% stop within 15 cm; 79% end within 0.5 m.</td></tr>
-<tr><td>One run that drives to the wall and then climbs</td><td>Not done</td><td>Driving, flipping and climbing are shown as separate demos.</td></tr>
-<tr><td>Videos of every behavior</td><td>Done</td><td>See <a href="#show">Videos</a>.</td></tr>
-</table>
-</div>
+<p>Our moment of inertia was taken experimentally by hanging our robot by a string and making it rotate about that string and taking the time of each period.</p>
+<p><strong>Geometry:</strong> These were all taken from our CAD we made for our robot.</p>
+<ul>
+<li>Chassis size: 0.568 × 0.362 × 0.03 m</li>
+<li>Wheel diameter: 0.1 m</li>
+<li>Axle position: 0.24 m</li>
+<li>Wheel center below chassis: 0.055 m</li>
+<li>Prop radius: 0.1334 m</li>
+<li>Prop tilt axis from front and back: 0.183 m</li>
+<li>Prop tilt axis height above chassis: 0.046 m</li>
+</ul>
+<p><strong>Propulsion:</strong> These values were experimentally found through thrust tests. We used a benchmark 1580 series.</p>
+<ul>
+<li>Thrust at 40 A: 25.2 N (2.57 kg)</li>
+</ul>
+<p>For our goBILDA servos, we spec'd them out to find our values for its torque and speed it's able to rotate at.</p>
 
 <h3>Limitations</h3>
+<p>The major limitation is that it only works in sim, and it doesn't work all the time. Our simulation environment is much different from a real-world environment, and we would run into plenty of issues with different forces or surfaces.</p>
+<p>Another limitation is the robot knows a lot about itself in simulation that it won't know about itself in the real world. It knew exactly how fast it was moving, and its exact position to the wall. Our actual robot doesn't have the ability to know its location which means the only way it can flip onto the wall is if someone gives it a command. For velocity, we're only able to provide a rough estimate. Our IMU is pretty noisy, and our estimates for the power based on the thrust calibrations we did for the motor aren't exact.</p>
+
+<h3>Unit tests</h3>
+<p>Before we could trust anything our model learned, we first had to make sure that the environment it was learning in made sense. A neural network will learn from whatever physics we give it, even if those physics are wrong. As a result, we wrote a set of physics tests that work as unit tests for our simulation. Each one checks a single behavior by itself, and none of them use a trained model. Instead, we give 32 simulated robots a fixed command where we already know what should happen, and check that the simulation agrees. We run these tests in PhysX, which is the physics engine inside Isaac Sim.</p>
+<p>Our first test checks how the robot behaves on the wall. First, we turn the propellers off. With nothing pushing the robot into the wall, it should fall, and it does, dropping 0.61 m in 0.4 seconds. An object in free fall would drop 0.78 m in that time, so our result makes sense, since the propellers take a moment to lose their thrust. Next, we give the robot 26.7 N of upward force, which is more than its simulated weight of 19.6 N. The robot should climb while staying against the wall, and it does, rising 1.38 m in one second. Finally, we lower the upward force to 11.8 N, which is less than its weight. The robot should slide down, but slower than it does with the propellers off. It slides 0.22 m in 0.4 seconds, which is what we expect. Together, these tests tell us that gravity, thrust, and contact with the wall are working together correctly.</p>
+<p>Our last two physics tests check movement on the floor and the propellers themselves. Since our wheels have no motors, the robot should only roll when the propellers push it. When we push it forward, it rolls 0.31 m in half a second and stays on the ground. For the propellers, we check that they take the shortest path when they change direction. Essentially, if a propeller is at 170 degrees and we ask for -170 degrees, it should turn 20 degrees forward to 190 degrees, not spin 340 degrees backwards. This matters because a propeller that swings the long way around would push the robot in the wrong direction in the middle of a flip. Our propeller ended at 190 degrees, as expected.</p>
+<p>These tests also helped us find a real bug. When we first ran them in PhysX, the robot only climbed 0.45 m instead of the more than 1 m we expected. We found that one of our settings was in the wrong units. We had limited how fast the robot's parts could spin to 100, thinking of it as radians per second, but PhysX reads that number as degrees per second. As a result, our wheels could barely turn, and the robot was dragging itself up the wall instead of rolling. After we fixed the units, the climb went from 0.45 m to 1.38 m.</p>
+<p>We learned two things from this. The first is that a test is only as good as its passing score. Our climbing test originally passed with the bug, because it only asked the robot to climb 0.2 m. We made the climbing and rolling tests stricter, then put the bug back on purpose to make sure that both of them now fail. The second is that it helps to compare two simulators. We ran the same tests in Newton, the other physics engine we use, and the robot climbed 1.39 m there. Since two different engines now give almost the same answer, we can be much more confident that our environment makes sense.</p>
+
+<h3>Integration tests</h3>
+<p class="todo">TODO: this section was empty in our draft. The list below is a placeholder Claude drafted from the scripts in our repo. Confirm we ran these and rewrite it in our own words.</p>
 <ul>
-<li><strong>Simulation only.</strong> Nothing here has run on the real robot. Real surfaces, forces and motors will behave differently.</li>
-<li><strong>Two robot models.</strong> The flip and motion results use a 4 kg CAD-scaled chassis. The Isaac Lab tasks use the measured 2.63 kg robot.</li>
-<li><strong>The robot knows too much about itself.</strong> In simulation it knows its exact speed and position. Our real IMU is noisy, the robot can't measure its position, and our conversion from desired thrust to motor commands is approximate.</li>
-<li><strong>Some values are estimates.</strong> Most of the model comes from measurements of our robot (below), but motor spin-up time and wheel friction are estimates. We couldn't measure the friction of our rubber-band wheels, so we used a conservative 0.4.</li>
-<li><strong>Narrow tests.</strong> Every flip test starts at a 5° tilt, and the hold tests use pre-spun motors with no disturbances.</li>
+<li><strong>Steering</strong> (<code>scripts/smoke_test_drive.py</code>): the propellers push while the front wheels steer. Driving straight should go straight, and full left or right lock should turn on a circle close to the bicycle-model radius (0.80 m measured vs. 0.73 m predicted). Commands past ±35° should stop at the steering limit.</li>
+<li><strong>Flip reward</strong> (<code>scripts/check_flip_reward.py</code>): a do-nothing step right after reset earns about zero reward, a robot that falls back to the floor mid-flip loses reward, and a robot that has already landed earns no extra landing reward.</li>
+<li><strong>Task registration</strong> (<code>tests/test_registration.py</code>): checks that every training task is registered with the right environment and training settings.</li>
 </ul>
 
-<details>
-<summary>Measured robot values used in the Isaac Lab model</summary>
+<h3>Experiments</h3>
+<ol>
+<li><strong>Flipping to vertical:</strong> The robot starts with its front wheel at the wall tilted about 5 degrees. With realistic motors both the copied network and improved network reached vertical in all 3 runs. The copied network was faster taking about 0.91 seconds but it kept both pairs of wheels pressed against the floor and wall for only 13% of the flip. The improved network took 1.43 seconds and raised the wheels being pressed against the floor and wall to 44% of the flip. With ideal motors the copied network still reached vertical but the improved one ran out of time after five seconds. This means it had become too specialized for the motors it trained with.</li>
+<li><strong>Holding still on the wall:</strong> We tested two heights for eight seconds each, and the robot passed both. Before we tuned the controller for holding, its largest height error was about 28 mm. Afterward, it was less than 1 mm at both heights.</li>
+<li><strong>Moving to a goal:</strong> We gave the robot six new goals on the floor and the wall. To pass, it had to stay within 5 cm of the goal and nearly still for the last 0.75 seconds. It passed three, driving backward 1.25 m, climbing to 1.30 m, and climbing down to 0.85 m. It missed the other three. On a 3 m drive, it ended only 0.1 cm from the goal but had not settled in time. On a short 0.65 m drive, it was still moving at the end. On a climb to 2.75 m, it stopped 7 cm too high. Tuning made the two longest moves more accurate, but it made the 0.65 m move worse, so the controller passed three of six goals both before and after.</li>
+<li><strong>Driving to a point:</strong> We tested 1024 simulated robots, each with a random starting direction and a target 0.5 to 2.5 m away. By the end, 79% were within 0.5 m of the target, but only 26% had stopped within 15 cm. About 6% tipped over, flew, or left the area. The robot usually finds the target, and stopping on it is the hard part.</li>
+<li><strong>Floor to wall flip:</strong> We ran 512 robots that started on the floor and had to drive to the wall, flip, and land. In our best measured version, 43% tilted past 80 degrees, but only 12% landed on the wall. These experiments also showed us when the robot was finding shortcuts. With our first reward, 84% of robots ran out of time without attempting the flip. A later version shot up the wall on its front wheels, and none of the robots we tested landed.</li>
+</ol>
+<img class="full" src="assets/training_curves.png" alt="Two line charts over 1500 training iterations. Left: mean episode reward rises from about -9 to about 18. Right: the share of episodes ended by props hitting the wall, flipping the wrong way, and falling off the wall drops to under 5 percent; episodes ended by losing all contact drop from about 44 percent to about 15 percent.">
+<p class="caption">PPO training curves for the floor to wall flip in Isaac Lab.</p>
+
+<!-- ============================================================ -->
+<h2 id="future">4. How would we improve the performance of the system given more time?</h2>
+<p>First of all, if we had more time, we would have trained the whole policy with full RL instead of doing a narrowed down search. We constrained the problem a bit more by only varying some of the variables and leaving the rest unchanged. We mainly did this by random trial and error. We changed the numbers a little, ran it and looked at the version that scored best and iterated based on that.</p>
+<p>In the future, we would also like to add noise to the simulations to better reflect a real-world environment. One area that we encountered issues with while using the physical hardware is IMU noise and motor movement delay. So, next we should reflect this in sim as well by adding delay to the motor movement, or changing coefficient of friction etc. I think that if we would have added different amounts of noise to different iterations, so that every practice run is a bit different. In doing this, the model would have learned the skill of flipping up or getting to a point in general, rather than overfitting where it just learns to do it in a very specific situation.</p>
+<p>We first used our own derived controller to train the network and it copied our own controller well when it had the previous step of the &lsquo;teacher&rsquo; controller. However, when it copied its own last move, it started deviating from the right answer and it was off by up to 24 degrees. We could have used a different method we only later came across called DAgger which lets the student do a run which is recorded and then the teacher does it as well to see what the student should have done so that the student can learn and improve.</p>
+<p>Of course, with more time we would have liked to try the network on our physical robot to see if it works in real life. We didn't want to risk testing the model on our hardware before the PIE demo since we weren't confident in the accuracy of our RL model. We used the results from the training to make our own controller for flipping onto the wall which worked, but we didn't have time to run the actual RL trained model on our robot.</p>
+
+<!-- ============================================================ -->
+<h2 id="goals">5. Our goals</h2>
 <div class="table-wrap">
 <table>
-<tr><th>Property</th><th>Value</th><th>Source</th></tr>
-<tr><td>Total mass</td><td>2.63 kg</td><td>Weighed (gram-accurate scale)</td></tr>
-<tr><td>Pitch inertia</td><td>0.0657 kg·m²</td><td>Measured: hung the robot from a string and timed its swing period</td></tr>
-<tr><td>Wheel + mount (×4)</td><td>0.112 kg each</td><td>Weighed</td></tr>
-<tr><td>Propeller unit (×2): motor 121 g + propeller 26 g</td><td>0.147 kg each</td><td>Weighed</td></tr>
-<tr><td>Rest of chassis (incl. battery)</td><td>1.888 kg</td><td>Total minus the parts above</td></tr>
-<tr><td>Chassis size</td><td>0.568 × 0.362 × 0.03 m</td><td>CAD</td></tr>
-<tr><td>Wheel diameter</td><td>0.20 m</td><td>Measured</td></tr>
-<tr><td>Axle position from center</td><td>±0.24 m</td><td>CAD</td></tr>
-<tr><td>Wheel center below chassis</td><td>0.055 m</td><td>CAD</td></tr>
-<tr><td>Propeller radius</td><td>0.1334 m (10.5 in diameter)</td><td>Part spec</td></tr>
-<tr><td>Propeller tilt axes</td><td>±0.183 m from center, 0.046 m above chassis</td><td>CAD</td></tr>
-<tr><td>Max thrust per propeller</td><td>25.2 N (2.57 kgf) at 40 A</td><td>Thrust stand test</td></tr>
-<tr><td>Tilt servo</td><td>2.47 N·m, 6.28 rad/s, 300° range</td><td>goBILDA datasheet</td></tr>
-<tr><td>Wheel friction</td><td>0.4</td><td>Conservative estimate</td></tr>
+<tr><th>Goal</th><th>Difficulty</th><th>If it isn't met</th></tr>
+<tr><td>Move the flip reward onto the measured robot, in the same project as driving to a point</td><td>Realistic</td><td>Present each part separately and say which robot model it used.</td></tr>
+<tr><td>Start the flip from front-wheel contact with the wall instead of the IR distance</td><td>Realistic</td><td>Start the flip at a fixed pitch, or put the IR sensors back as inputs.</td></tr>
+<tr><td>At least half of floor starts land on the wall, on the measured robot</td><td>Ambitious</td><td>Start more episodes partway through the flip, or use the copied controller to start the flip.</td></tr>
+<tr><td>Rerun the PhysX flip controller with the measured robot</td><td>Realistic</td><td>Report its results next to the robot values it used.</td></tr>
+<tr><td>Drive-to-point success of at least 50%</td><td>Ambitious</td><td>Report how often the robot ends within 0.5 m, which is 79% now.</td></tr>
+<tr><td>One run that drives to the wall and then climbs</td><td>Ambitious</td><td>Show driving and climbing as two separate demos.</td></tr>
+<tr><td>Videos of every behavior</td><td>Realistic</td><td>None needed: we can record from any trained policy.</td></tr>
 </table>
 </div>
-<p class="muted">More detail on how we matched the measured inertia and thrust curve is in <a href="https://github.com/piaswarup/RL-wall-street/blob/main/docs/physics-and-steering.md">physics-and-steering.md</a>.</p>
-</details>
-
-<!-- ============================================================ -->
-<h2 id="future">4. How we would improve performance with more time</h2>
 <ol>
-<li><strong>Let the robot learn more freely.</strong> We only adjusted 8 values of the flip network, using random trial and error for 4 rounds in one practice scenario. Even so, the share of the flip with both wheel pairs pressed rose from 13% to 44%. With more time we would train the <em>whole</em> network with PPO across thousands of simulated robots.</li>
-<li><strong>Practice in messier conditions.</strong> On the real hardware we ran into IMU noise and motor delay. The RL flip policy overfit to one set of motors and failed with ideal ones. We would make every practice run a little different (<em>domain randomization</em>): slower or faster servos, delays, noisy sensors, a heavier robot, more or less grippy wheels. Then the policy has to learn the skill in general instead of memorizing one situation.</li>
-<li><strong>Teach the student to recover from its own mistakes.</strong> The imitation network copied the teacher well when shown the teacher's last move, but drifted by up to 24° when using its own. A method called <em>DAgger</em> fixes this: let the student drive, record where it ends up, and have the teacher label what it <em>should</em> have done from there.</li>
-<li><strong>Give the flip more control and more starting positions.</strong> Let the flip policy also control thrust, which should help it press harder on the wall, its weakest point. And test many starting angles and distances, not just 5°.</li>
-<li><strong>Make the hold and motion tests harder.</strong> Add sensor noise, delays and random pushes, and require a minimum force into the wall.</li>
-<li><strong>Combine everything and test on hardware.</strong> Merge the flip and motion work onto the measured robot, train one controller that can drive, flip and climb in a single run, and deploy it on our PIE robot using our thrust-stand data to convert desired thrust into motor commands.</li>
+<li><strong>Move the flip reward onto the measured robot, in the same project as driving to a point.</strong> Done. We have 1 controller that has multiple functionalities. It can do the driving according to a certain vector as well as flipping onto the wall and driving on the wall.</li>
+<li><strong>Start the flip from front-wheel contact with the wall instead of the IR distance.</strong> Done. We removed the IR sensor from the model and detected when the front wheels were in contact with the wall, since in our actual project, we decided that we will just see when the wheels touch the wall and then start the flipping sequence. This ended up being a lot easier and didn't change anything really in simulation or to the model itself other than simplifying it. In the real world, this also makes the problem easier and hardware-wise we had to worry about 2 less sensors for power, data reading etc.</li>
+<li><strong>At least half of floor starts land on the wall, on the measured robot.</strong> We were able to achieve a relatively high number of floor starts landing on the wall since we pre-trained the model using the ODE we derived for the system to give it some understanding of the physical world.</li>
+<li><strong>Rerun the PhysX flip controller with the measured robot.</strong> <span class="todo">TODO: add status.</span></li>
+<li><strong>Drive-to-point success of at least 50%.</strong> <span class="todo">TODO: add status.</span></li>
+<li><strong>One run that drives to the wall and then climbs.</strong> Not completed, but we have videos of it driving and climbing separately.</li>
+<li><strong>Videos of every behavior.</strong> Done.</li>
 </ol>
-<p>We didn't want to risk our hardware on the learned model before the PIE demo, since we weren't yet confident in it. Instead, we used what we learned in training to write a hand-tuned flip controller for the real robot, which worked. Running the learned model on the robot is our next step.</p>
 
 <!-- ============================================================ -->
-<h2 id="ethics">5. Responsible use</h2>
-<p><strong>Intended use.</strong> A robot that can drive on any surface could help inspect hard-to-reach structures or help film crews get shots that would otherwise be very difficult.</p>
-<p><strong>Physical safety.</strong> The robot uses two 10.5-inch propellers spinning at thousands of RPM, which can easily injure someone. Operators need to understand the risks, wear protection and keep a safe distance. The LiPo battery is a fire hazard and must be stored properly.</p>
-<p><strong>Unpredictable learned behavior.</strong> A learned controller can respond sensibly to situations it has never seen, but we can't predict <em>what</em> it will do in those situations. Fine-tuning with reinforcement learning on top of imitation also means we can no longer guarantee it behaves like the teacher, even in states we trained on. Because a mistake can be dangerous, we would only run it on hardware with a tether, a kill switch and people standing clear, and we see this as a real argument for keeping a verifiable controller as a fallback. More in <a href="ethics.html">Risks &amp; Ethics</a>.</p>
+<h2 id="ethics">6. Ethics and responsible use</h2>
+<h3>Intended use</h3>
+<p>The ability for a robot to drive on all surfaces can be helpful in the film industry to get shots that wouldn't be very difficult to get otherwise. There is a safety component to this that is touched on in our ethical concerns.</p>
+<h3>Ethical concerns</h3>
+<p>The main concern with our robot that we've created a simulator for is physical safety. The robot uses two 10.5 inch propellers that can spin at thousands of rpm. If not used properly, users can very easily cause harm to themselves. To ensure safe use of this robot, it is crucial that users understand the dangers of operating it and wear safety protection along with maintaining a safe distance from the robot itself. Proper storage is also important as our robot uses a LiPo battery which is a fire hazard.</p>
+<p>Another concern we have with the computational aspect of our robot is that we cannot predict the output of our model for any given state and it can &ldquo;hallucinate&rdquo;. One of the benefits of a deep learning based approach is the ability for the model's solution to the control problem to work in states it's never seen before, however we cannot predict how the model behaves in response to these new states as they are never encountered in training. Additionally, since we implemented unsupervised learning on top of our supervised learning runs we have lost the ability to claim any sort of &ldquo;predictable&rdquo; behavior from states we intentionally included during training runs. Therefore, the lack of ability for us to predict what our model does at any given moment is an extreme hazard, and makes it less appealing for us to use a deep learning based approach for the control of this robot.</p>
 
 <h2>Links</h2>
 <ul>
