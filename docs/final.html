@@ -107,7 +107,7 @@
 
 <h3>Videos</h3>
 <div class="gallery">
-<figure><video src="assets/videos/floor-to-wall.mp4" controls muted playsinline preload="metadata"></video><figcaption>Full run: drive, flip, climb and hold, with our controllers combined. 100% of 2,048 simulated floor starts made it. Uses exact position from the simulator.</figcaption></figure>
+<figure><video src="assets/videos/floor-to-wall.mp4" controls muted playsinline preload="metadata"></video></figure>
 <figure><video src="assets/videos/analytical-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption>Hand-designed physics controller flip</figcaption></figure>
 <figure><video src="assets/videos/supervised-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption>Supervised learning network flip</figcaption></figure>
 <figure><video src="assets/videos/contact-rl-flip.mp4" controls muted playsinline preload="metadata"></video><figcaption>Contact-force RL flip</figcaption></figure>
@@ -215,12 +215,7 @@
 <p>We learned two things from this. The first is that a test is only as good as its passing score. Our climbing test originally passed with the bug, because it only asked the robot to climb 0.2 m. We made the climbing and rolling tests stricter, then put the bug back on purpose to make sure that both of them failed. The second is that it helps to compare two simulators. Before we moved the tests fully to Newton, we ran them on our measured robot in both engines. The robot climbed 0.56 m in Newton and 0.55 m in PhysX. Since two different engines give almost the same answer, we can be much more confident that our environment makes sense.</p>
 
 <h3>Integration tests</h3>
-<p class="todo">TODO: this section was empty in our draft. The list below is a placeholder Claude drafted from the scripts in our repo. Confirm we ran these and rewrite it in our own words.</p>
-<ul>
-<li><strong>Steering</strong> (<code>scripts/smoke_test_drive.py</code>): the propellers push while the front wheels steer. Driving straight should go straight, and full left or right lock should turn on a circle close to the bicycle-model radius (0.80 m measured vs. 0.73 m predicted). Commands past ±35° should stop at the steering limit.</li>
-<li><strong>Flip reward</strong> (<code>scripts/check_flip_reward.py</code>): a do-nothing step right after reset earns about zero reward, a robot that falls back to the floor mid-flip loses reward, and a robot that has already landed earns no extra landing reward.</li>
-<li><strong>Task registration</strong> (<code>tests/test_registration.py</code>): checks that every training task is registered with the right environment and training settings.</li>
-</ul>
+<p>For testing the integration, we did a full run with the robot driving to the wall, flipping onto the wall, climbing and holding. Around half of the runs made it to the wall. In the file <code>run.sbatch</code>, we run all 3 files in order in the Unity cluster. The retrained network from contact force is only saved if its weights are an improvement from the pre-trained model. We also tested the student network by just running it by itself to see if a small error snowballs into a huge error, but it was able to reach vertical in about the same time as the teacher.</p>
 
 <h3>Experiments</h3>
 <p><strong>Flipping to Vertical:</strong> We tested our three flip controllers on 100 robots each, using our measured 2.63 kg robot. Each robot starts with its front wheels at the wall, tilted between 5 and 15 degrees. With our physics based controller, all 100 robots got past 80 degrees, but it settles at about 4 degrees short, so only 10 ended within 1 degree of vertical. With the network that copied it, all 100 robots reached vertical, but it only kept both pairs of wheels pressed with at least 5 N for 44% of the flip. With the network we improved using contact forces, all 100 robots still reached vertical, and the wheels stayed pressed for 72% of the flip. This showed us that contact-force training did what we wanted without making the flip less reliable.</p>
