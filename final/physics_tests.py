@@ -1,11 +1,9 @@
 """Physics tests to make sure the simulated world makes sense before we train a robot in it.
-  These are our tests:
-  1. Propellers off, on the wall         -> the robot falls
-  2. Push up harder than its weight      -> it climbs and stays on the wall
-  3. Push up with less than its weight   -> it slides down slowly
-  4. Push forward on the floor           -> it rolls
-  5. Ask a propeller to tilt too far     -> it stops at its limit
-
+  These are our tests: First we test the propellers off on the wall and check the robot falls.
+  Then we push up harder than its weight and its climbs and stays on the wall. 
+  Next, we push up with less than its weight and it should slide down slowly.
+  We also test pushing forward on the floor and make sure it rolls. Finally, we set a 
+  propeller to tilt too far and make sure it stops at its limit.
 """
 
 import argparse
