@@ -1,6 +1,6 @@
 # Wall Street robot · Isaac Sim demonstrations
 
-These native Isaac Sim recordings use the 4 kg CAD-scaled PhysX chassis with passive wheels and two gimballed propellers. All tests are in simulation. The team's newer measured reference robot weighs 2.63 kg.
+These videos all use the measured 2.63 kg robot. The motion was simulated in Isaac Lab, then played back in Isaac Sim. Each controller was run on 100 robots from random starts, and the videos show one of them. All tests are in simulation.
 
 ![RL flip-up in Isaac Sim](videos/contact-rl-flip.gif)
 
@@ -10,10 +10,10 @@ These native Isaac Sim recordings use the 4 kg CAD-scaled PhysX chassis with pas
 
 | Video | Starting condition and result |
 |---|---|
-| [Analytical controller flip-up](videos/analytical-flip.mp4) | Starts at 5° with the front wheels at the wall and rear wheels on the floor. Reaches vertical with actuator limits in 0.93 s. |
-| [Imitation network flip-up](videos/imitation-flip.mp4) | Same start. The neural network drives both gimbals in closed loop and reaches vertical in 0.91 s. |
-| [Contact-reward RL flip-up](videos/contact-rl-flip.mp4) | Actuator-limited specialist, held-out seed 41. Across three held-out runs it reaches vertical 3/3 times and meets both force thresholds for 43.9% of the transition. |
-| [Eight-second stationary wall hold](videos/stationary-wall-hold.mp4) | Starts upright at 1.962 m with motors at trim. Maximum height drift is 0.82 mm. The onscreen clock shows simulated time. |
-| [1.30 m wall climb](videos/wall-climb.mp4) | Climbs from 0.712 m to 1.293 m and passes the settling check. |
+| [Physics controller flip-up](videos/analytical-flip.mp4) | Starts tilted 5–15° with the front wheels at the wall and the propellers running. 100/100 got past 80°, but it settles about 4° short of vertical (10/100 within 1°). |
+| [Imitation network flip-up](videos/imitation-flip.mp4) | Same start. 100/100 reached vertical (within 1° and almost still). Both wheel pairs pushed at least 5 N for 44% of the flip. |
+| [Contact-reward RL flip-up](videos/contact-rl-flip.mp4) | Same start. 100/100 reached vertical, and both wheel pairs pushed at least 5 N for 72% of the flip. |
+| [Eight-second stationary wall hold](videos/stationary-wall-hold.mp4) | Starts on the wall with the propellers running. 100/100 stayed up, drifting at most 6.5 mm. |
+| [1.30 m wall climb](videos/wall-climb.mp4) | Starts on the wall at 0.6–0.8 m. 100/100 climbed to 1.30 m and stopped there, typically within 5 mm. |
 
-The flip-up clips play at quarter speed. The stationary hold plays at real time. Flip-up trials end at the angle and speed target. The hold starts as a separate experiment. [Flip training and evaluation](https://github.com/PremSeth/RL-wall-street/tree/contact-force-rl/contact_rl) · [Navigation results, drift plot and checkpoints](https://github.com/PremSeth/RL-wall-street/tree/surface-goal-rl/goal_rl)
+The flip-up clips play at quarter speed. The climb and hold play in real time. They use the goal controller tuned on our earlier 4 kg robot, with its forces scaled to 2.63 kg, and it reads the robot's exact position from the simulator. The flip, climb and hold are separate experiments.
