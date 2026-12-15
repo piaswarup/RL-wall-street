@@ -1,13 +1,10 @@
-"""Physics tests: make sure the simulated world makes sense before we train a robot in it.
-
-There is no trained model here. We give the robot a simple command where we already know what should happen, then
-check that the simulation agrees. It runs in the same Newton environment as contact_rl.py and drive_rl.py.
-
+"""Physics tests to make sure the simulated world makes sense before we train a robot in it.
+  These are our tests:
   1. Propellers off, on the wall         -> the robot falls
   2. Push up harder than its weight      -> it climbs and stays on the wall
   3. Push up with less than its weight   -> it slides down slowly
   4. Push forward on the floor           -> it rolls
-  5. Ask a propeller to tilt too far     -> it stops at its limit (150 degrees each way)
+  5. Ask a propeller to tilt too far     -> it stops at its limit
 
 """
 
