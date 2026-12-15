@@ -29,7 +29,7 @@ def report(directory):
     # First untouched seed, chosen independently of its performance.
     seed = next(r["seed"] for r in results if r["limited"] and r["seed"] != 17)
     fig, axes = plt.subplots(3, 1, figsize=(8,7), sharex=True, layout="constrained")
-    for name, label in [("original","Imitation checkpoint"),("rl","Contact-reward RL")]:
+    for name, label in [("original","Supervised network"),("rl","Contact-reward RL")]:
         with np.load(directory/"evaluation"/f"{name}_limited_{seed}"/"physics.npz") as data:
             for axis, values in zip(axes,[np.degrees(data["theta"]),data["rear_floor"],data["front_wall"]]):
                 axis.plot(data["time"], values, lw=.9, label=label)
