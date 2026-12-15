@@ -1,7 +1,7 @@
 """Physics tests: make sure the simulated world makes sense before we train a robot in it.
 
 There is no trained model here. We give the robot a simple command where we already know what should happen, then
-check that the simulation agrees.
+check that the simulation agrees. It runs in the same Newton environment as contact_rl.py and drive_rl.py.
 
   1. Propellers off, on the wall         -> the robot falls
   2. Push up harder than its weight      -> it climbs and stays on the wall
@@ -19,15 +19,12 @@ from isaaclab.app import add_launcher_args, launch_simulation
 # options you can set when you run the file
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--num_envs", type=int, default=32)  # how many robots to test at once
-parser.add_argument("--engine", choices=["isaacsim_physx", "newton_mjwarp"], default="isaacsim_physx")
 add_launcher_args(parser)  # add Isaac Lab's own options
 args_cli = parser.parse_args()
 
 import torch  # noqa: E402
 from env import WallClimbEnv  # noqa: E402
 from env_cfg import WallClimbEnvCfg  # noqa: E402
-
-from isaaclab_physx.physics import PhysxCfg  # noqa: E402
 
 
 def push(fx: float, fz: float, magnitude: float) -> list[float]:
@@ -62,10 +59,7 @@ ROLL_MIN = 0.25  # meters
 
 
 def main():
-    env_cfg = WallClimbEnvCfg()  # load the same settings we train with
-    if args_cli.engine == "isaacsim_physx":  # the settings use Newton, so switch to PhysX if asked
-        env_cfg.sim.physics = PhysxCfg(bounce_threshold_velocity=0.2)  # slow bumps (under 0.2 m/s) don't bounce
-        env_cfg.scene.robot.spawn.activate_contact_sensors = True  # PhysX needs this to measure wheel forces
+    env_cfg = WallClimbEnvCfg()  # load the same settings we train with, including the Newton physics engine
     env_cfg.scene.num_envs = args_cli.num_envs
     # turn off the rules that end an attempt early so we can watch the whole motion
     env_cfg.episode_length_s = 60.0  # plenty of time
@@ -76,10 +70,9 @@ def main():
     with launch_simulation(env_cfg, args_cli):
         env = u = WallClimbEnv(env_cfg)  # build the world and the robots
         weight = u._weight  # the robot's weight in newtons
-        # make sure we really got the physics engine we asked for
+        # make sure we're really running in Newton like the training does
         engine = type(u.sim.cfg.physics).__name__
-        expected = {"isaacsim_physx": "PhysxCfg", "newton_mjwarp": "NewtonCfg"}[args_cli.engine]
-        assert engine == expected, f"asked for {args_cli.engine} but the simulator is running {engine}"
+        assert engine == "NewtonCfg", f"we train in Newton but the simulator is running {engine}"
         # print the basics so we know what we're testing
         print(f"[physics tests] physics engine: {engine} ({type(u.robot).__module__})")
         print(f"[physics tests] obs {env.observation_space}, critic {u.state_space}, actions {env.action_space}")
