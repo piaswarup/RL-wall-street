@@ -1,18 +1,16 @@
-"""This is the 1st file of the training pipeline. It makes the pretraining data and trains a small network to copy a physics based controller.
-The teacher is a PD controller on pitch. It uses a simple model of the robot touching the wall and floor, and picks the two gimbal angles with an optimizer (SLSQP) so the wheels still push at least 2N into the wall and floor.
-The student is GimbalPolicy, a small MLP that learns to output the same gimbal angles as the teacher, so we don't have to run the slow optimizer in the sim.
-contact_rl.py and drive_rl.py both start from the network this file saves.
-
-    python pretrain.py --out runs/pretrain      ->  labels.npz, gimbal_policy.pt, metrics.json
+"""This is the 1st step of the training pipeline that uses supervised learning to train a base neural network with an understanding of the kinematics
+of our system. The way we accomplish this is by generating outputs from our physics based controller based on given states and then training
+our neural network to output the same values for a given state.
+We choose to just train a base multi-layer perceptron or MLP which is the simplest possible architecture for a neural network to gain this understanding.
 """
 import argparse
 import json  # used to write the metrics file
 import math
 from pathlib import Path  # used for the output folder
 
-import numpy as np  # the teacher model is all numpy
-import torch  # the student network is torch
-from scipy.optimize import minimize  # SLSQP optimizer the teacher uses to pick gimbal angles
+import numpy as np  # the teacher model is all a bunch of numpy values
+import torch 
+from scipy.optimize import minimize  # We need this optimizer to solve our physics equations for a potential solution for our given state
 from torch import nn
 from torch.nn import functional as F
 
@@ -23,10 +21,6 @@ THRUST = 25.2  # We keep this amount of thrust fixed per propeller in Newtons to
 KP, KD, TARGET = 4.0, 4.0, math.pi / 2 #Pre-determined constants for KP and KD along with the angle we want it to flip onto
 MIN_WALL, MIN_FLOOR = 2.0, 2.0  # [N] #Minimum normal forces we need the floor and wall to maintain
 
-
-# ---------------------------------------------------------------------------------------------------------------------
-# Teacher: simple physics model of the flip + optimizer that picks the gimbal angles
-# ---------------------------------------------------------------------------------------------------------------------
 
 def predict(theta, omega, alpha):
     """
@@ -102,10 +96,6 @@ def make_labels(count, seed):
             y.append(label)
     return np.array(x, dtype=np.float32), np.array(y, dtype=np.float32)
 
-
-# ---------------------------------------------------------------------------------------------------------------------
-# Student: the MLP that copies the teacher
-# ---------------------------------------------------------------------------------------------------------------------
 
 class GimbalPolicy(nn.Module):
     """
