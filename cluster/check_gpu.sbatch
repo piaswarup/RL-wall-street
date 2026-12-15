@@ -25,4 +25,4 @@ if [[ "$TORCH_CUDA" == "cu130" && "$DRIVER_MAJOR" -lt 580 ]]; then
 fi
 
 uv run --no-sync python -c "import torch; assert torch.cuda.is_available(); print('torch sees', torch.cuda.get_device_name(0))"
-uv run --no-sync python scripts/smoke_test.py --num_envs 64
+uv run --no-sync python final/physics_tests.py --num_envs 64
