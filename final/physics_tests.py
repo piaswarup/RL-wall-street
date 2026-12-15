@@ -19,7 +19,6 @@ from isaaclab.app import add_launcher_args, launch_simulation
 # options you can set when you run the file
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--num_envs", type=int, default=32)  # how many robots to test at once
-# don't rename this to --physics: Isaac Lab already uses that name, and the simulation breaks
 parser.add_argument("--engine", choices=["isaacsim_physx", "newton_mjwarp"], default="isaacsim_physx")
 add_launcher_args(parser)  # add Isaac Lab's own options
 args_cli = parser.parse_args()
