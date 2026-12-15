@@ -30,6 +30,8 @@
 <li><a href="#future">How we would improve the system given more time</a></li>
 <li><a href="#goals">Our goals</a></li>
 <li><a href="#ethics">Ethics and responsible use</a></li>
+<li><a href="#genai">Our use of GenAI</a></li>
+<li><a href="#run">How to run</a></li>
 </ol>
 </nav>
 
@@ -111,12 +113,15 @@
 <figure><video src="assets/videos/stationary-wall-hold.mp4" controls muted playsinline preload="metadata"></video><figcaption>Eight-second wall hold</figcaption></figure>
 <figure><video src="assets/videos/wall-climb.mp4" controls muted playsinline preload="metadata"></video><figcaption>Climb to 1.30 m on the wall</figcaption></figure>
 <figure><video src="assets/videos/floor-3m.mp4" controls muted playsinline preload="metadata"></video><figcaption>3 m floor drive</figcaption></figure>
+<figure><video src="assets/videos/drive-to-wall.mp4" controls muted playsinline preload="metadata"></video><figcaption>Final PPO policy driving to the wall, reached in 100 of 100 simulated starts. Quarter speed, ends at wall contact. It does not flip up from here yet.</figcaption></figure>
 </div>
 <p class="muted">The flip clips play at quarter speed. All videos are from simulation.</p>
 <p class="todo">TODO: add a photo or video of the real robot flipping onto the wall with our hand-written controller.</p>
 
 <!-- ============================================================ -->
 <h2 id="architecture">2. System architecture</h2>
+
+<p class="note"><strong>Note:</strong> The approach and results on this page come from our earlier experiments, in the <code>pretraining/</code>, <code>contact_rl/</code> and <code>goal_rl/</code> folders of the repo. The <code>final/</code> folder is a cleaned-up version of the same pipeline that runs every stage in one job (see <a href="#run">How to run</a>). A few details differ there: the contact stage scores 100 × success + 2 × contact fraction, with at least 5 N on both pairs of wheels, and the last stage trains with PPO on the whole task (driving to the wall, flipping, climbing and holding) instead of the motion controller described below. We don't report results from <code>final/</code> on this page.</p>
 
 <h3>Final trained model approach</h3>
 
@@ -126,7 +131,7 @@
 
 <h4>2) Contact-force training</h4>
 <p>After feeding our neural network the &ldquo;answer key&rdquo; to how the physics tell it to behave in the situation, we get a base model that responds to the environment in a satisfactory way to flip onto the wall. For an initial approach this model is about good enough. It behaves around just as well as a physics based controller but no better, wasting the potential extra benefits of deep learning based approaches. Thus, to make the model even better, we then performed reinforcement learning to make sure the model made firmer contact with the wall and floor throughout the transition. Our physics based approach uses constrained optimization to solve the ODE and as a result we pick out one specific potential answer to the problem to keep it easy for us to solve. But this solution is by no means the overall optimal solution, it was just the easiest one we could solve. As a result, in order to make the deep learning controller better than the physics based approach, we used reinforcement learning to incentivize the model to make greater contact with the wall and floor through the ground to wall transition.</p>
-<p>First, let me explain why having greater force on the ground and wall is important. During the ground to wall transition, the only thing keeping the chassis attached to the wall and not slipping off it, is force going in the wall, and the only thing keeping the chassis on the ground, is force on the ground. Therefore, these values should never slip below 0, but to be safe, the more reasonably large we can keep these values, the better. Using the physics based approach to solve this would require an even more constrained optimization which potentially may not converge in real time, therefore using deep learning to approach solving this problem could mitigate that risk. As a result, we use reinforcement learning to incentivize the model with positive rewards for successfully maintaining contact on the wall and floor above a threshold.</p>
+<p>First, having greater force on the ground and wall is important. During the ground to wall transition, the only thing keeping the chassis attached to the wall and not slipping off it, is force going in the wall, and the only thing keeping the chassis on the ground, is force on the ground. Therefore, these values should never slip below 0, but to be safe, the more reasonably large we can keep these values, the better. Using the physics based approach to solve this would require an even more constrained optimization which potentially may not converge in real time, therefore using deep learning to approach solving this problem could mitigate that risk. As a result, we use reinforcement learning to incentivize the model with positive rewards for successfully maintaining contact on the wall and floor above a threshold.</p>
 <p class="formula">Reward = 4 × (reached vertical) + (pitch progress from 0 to 1) + 2 × (fraction of time both contact thresholds are met) + (average contact quality from 0 to 1) − 3 × (body collision) − 1 × (tipping sideways more than 5 degrees)</p>
 <p>The contact thresholds are at least 5 N from the rear wheels on the floor and at least 10 N from the front wheels on the wall, at the same time. Contact quality is based on whichever pair of wheels is doing worse, so the model cannot make up for a weak push on the wall by pushing extra hard on the floor.</p>
 <p>To optimize this reward we used policy search. Essentially, we make small random changes to eight values in the last layer of the network, run the flip with each version, keep the two best, and repeat with smaller changes. The rest of the network stays frozen so that it does not forget what it learned from the physics.</p>
@@ -169,7 +174,7 @@
 <li>Total mass: 2.63 kg</li>
 <li>Pitch inertia: 0.0657 kg·m²</li>
 <li>Wheel + mount mass: 0.112 kg</li>
-<li>Motor (×2): 0.112 kg</li>
+<li>Motor (×2): 0.121 kg</li>
 <li>Propeller (×2): 0.026 kg</li>
 <li>Rest of chassis: 1.888 kg (derived from rest of the parts)</li>
 </ul>
@@ -177,14 +182,14 @@
 <p><strong>Geometry:</strong> These were all taken from our CAD we made for our robot.</p>
 <ul>
 <li>Chassis size: 0.568 × 0.362 × 0.03 m</li>
-<li>Wheel diameter: 0.1 m</li>
+<li>Wheel diameter: 0.2 m</li>
 <li>Axle position: 0.24 m</li>
 <li>Wheel center below chassis: 0.055 m</li>
 <li>Prop radius: 0.1334 m</li>
 <li>Prop tilt axis from front and back: 0.183 m</li>
 <li>Prop tilt axis height above chassis: 0.046 m</li>
 </ul>
-<p><strong>Propulsion:</strong> These values were experimentally found through thrust tests. We used a benchmark 1580 series.</p>
+<p><strong>Propulsion:</strong> These values were experimentally found through thrust tests. We used a benchmark 1580 series thrust test stand.</p>
 <ul>
 <li>Thrust at 40 A: 25.2 N (2.57 kg)</li>
 </ul>
@@ -223,7 +228,7 @@
 <!-- ============================================================ -->
 <h2 id="future">4. How would we improve the performance of the system given more time?</h2>
 <p>First of all, if we had more time, we would have trained the whole policy with full RL instead of doing a narrowed down search. We constrained the problem a bit more by only varying some of the variables and leaving the rest unchanged. We mainly did this by random trial and error. We changed the numbers a little, ran it and looked at the version that scored best and iterated based on that.</p>
-<p>In the future, we would also like to add noise to the simulations to better reflect a real-world environment. One area that we encountered issues with while using the physical hardware is IMU noise and motor movement delay. So, next we should reflect this in sim as well by adding delay to the motor movement, or changing coefficient of friction etc. I think that if we would have added different amounts of noise to different iterations, so that every practice run is a bit different. In doing this, the model would have learned the skill of flipping up or getting to a point in general, rather than overfitting where it just learns to do it in a very specific situation.</p>
+<p>In the future, we would also like to add noise to the simulations to better reflect a real-world environment. One area that we encountered issues with while using the physical hardware is IMU noise and motor movement delay. So, next we should reflect this in sim as well by adding delay to the motor movement, or changing coefficient of friction etc. We think that if we would have added different amounts of noise to different iterations, so that every practice run is a bit different. In doing this, the model would have learned the skill of flipping up or getting to a point in general, rather than overfitting where it just learns to do it in a very specific situation.</p>
 <p>We first used our own derived controller to train the network and it copied our own controller well when it had the previous step of the &lsquo;teacher&rsquo; controller. However, when it copied its own last move, it started deviating from the right answer and it was off by up to 24 degrees. We could have used a different method we only later came across called DAgger which lets the student do a run which is recorded and then the teacher does it as well to see what the student should have done so that the student can learn and improve.</p>
 <p>Of course, with more time we would have liked to try the network on our physical robot to see if it works in real life. We didn't want to risk testing the model on our hardware before the PIE demo since we weren't confident in the accuracy of our RL model. We used the results from the training to make our own controller for flipping onto the wall which worked, but we didn't have time to run the actual RL trained model on our robot.</p>
 
@@ -254,10 +259,34 @@
 <!-- ============================================================ -->
 <h2 id="ethics">6. Ethics and responsible use</h2>
 <h3>Intended use</h3>
-<p>The ability for a robot to drive on all surfaces can be helpful in the film industry to get shots that wouldn't be very difficult to get otherwise. There is a safety component to this that is touched on in our ethical concerns.</p>
+<p>The primary use of this project was mainly just for our own learning, but there definitely is a real world use for this as well. All of our work on this project is public so other students would be able to replicate what we did. To prevent risk of injury and unintended use, we must make other people who build this project in the future aware of our concerns.</p>
 <h3>Ethical concerns</h3>
 <p>The main concern with our robot that we've created a simulator for is physical safety. The robot uses two 10.5 inch propellers that can spin at thousands of rpm. If not used properly, users can very easily cause harm to themselves. To ensure safe use of this robot, it is crucial that users understand the dangers of operating it and wear safety protection along with maintaining a safe distance from the robot itself. Proper storage is also important as our robot uses a LiPo battery which is a fire hazard.</p>
 <p>Another concern we have with the computational aspect of our robot is that we cannot predict the output of our model for any given state and it can &ldquo;hallucinate&rdquo;. One of the benefits of a deep learning based approach is the ability for the model's solution to the control problem to work in states it's never seen before, however we cannot predict how the model behaves in response to these new states as they are never encountered in training. Additionally, since we implemented unsupervised learning on top of our supervised learning runs we have lost the ability to claim any sort of &ldquo;predictable&rdquo; behavior from states we intentionally included during training runs. Therefore, the lack of ability for us to predict what our model does at any given moment is an extreme hazard, and makes it less appealing for us to use a deep learning based approach for the control of this robot.</p>
+
+<!-- ============================================================ -->
+<h2 id="genai">7. Our use of GenAI</h2>
+<p>Our learning goals were the controls and learning methods behind our policy. This involved designing the physics-based teacher, imitation learning, and proximal policy optimization (PPO). Building the simulation itself was not the learning goal, and from the start our plan was to use generative AI for that part of the project. For our final submission, here's a breakdown of how AI was used.</p>
+<h3>Generative AI was used</h3>
+<ul>
+<li><strong><code>env.py</code> and <code>env_cfg.py</code>:</strong> This is the environment that the robot practices in and is the bulk of where we used generative AI to help us. All the variables and physics it uses for the thrust of the propellers and motors, the moment of inertia of the chassis, and the speed and stall torque of the servos were all spec'd out by us. Where the robot gets placed in the sim, how it's reporting what it's sensing, regenerating attempts, and turning our measured values into the sim's physics were all done through AI.</li>
+<li><strong><code>robot.usda</code>:</strong> The robot model that the simulator uses is also generated by AI. We gave the weights and dimensions of our actual robot and it made the robot based off of that. This includes stuff like the limits on our servos and props as well.</li>
+</ul>
+<p><strong>Written by us:</strong> <code>pretrain.py</code>, <code>contact_rl.py</code>, <code>drive_rl.py</code></p>
+
+<!-- ============================================================ -->
+<h2 id="run">8. How to run</h2>
+<p>Everything needed to run is within the <code>final/</code> folder of the repo. The rest of the repo holds all of our earlier experiments as we were trying to get a working model.</p>
+<p><strong>Requirements to run:</strong> An NVIDIA GPU, Isaac Lab 3, and RSL-RL. We ran everything through the Unity cluster.</p>
+<p>Our project has three stages: pretraining, contact, and drive. The stages must run in order as they improve off of each other.</p>
+<p>The first stage uses the teacher's controller to create example gimbal angles. It then trains a network that copies the movements of the gimbal. This is the part of the network that can do the flip up onto the wall.</p>
+<p>The second stage adjusts that network to then be able to keep the wheels contacted to both the wall and floor with a normal force of at least 5 N for more of the flip. This improves on the previous policy (<code>gimbal_policy.pt</code>) created in the first stage.</p>
+<p>The last stage puts the network into a PPO agent and trains it on the whole task of driving up to, flipping, climbing, and holding still on a wall.</p>
+<p>Our <code>run.sbatch</code> file runs all three stages back to back on the Unity cluster:</p>
+<pre><code>mkdir -p logs
+OUT=&lt;your results folder&gt; VENV=&lt;your Isaac Lab environment&gt; sbatch run.sbatch</code></pre>
+<p>To run each stage manually, look at the commands in <code>run.sbatch</code>.</p>
+<p class="note">The results on this page come from our earlier experiments, not from <code>final/</code>. See the note at the start of <a href="#architecture">System architecture</a>.</p>
 
 <h2>Links</h2>
 <ul>
