@@ -15,4 +15,4 @@ All pairs start at 5° and use the same PhysX scene, seed and 100 Hz control loo
 
 Ideal-actuator trials use perfect measurements and run once per policy. The limited specialist uses held-out seeds 41, 73 and 101. The cross-profile comparison uses 53, 79 and 113. The limited specialist timed out after 5 s under ideal actuation. Full per-trial results include the minimum forces, longest uninterrupted time meeting both thresholds, and body collision flags.
 
-[Cross-profile selection and metrics](cross_profile_check/) · [Limited specialist and metrics](actuator_limited/) · [Original imitation checkpoint](../pretraining/gimbal_policy.pt)
+[Cross-profile selection and metrics](cross_profile_check/) · [Limited specialist and metrics](actuator_limited/) · [Original supervised checkpoint](../pretraining/gimbal_policy.pt)
