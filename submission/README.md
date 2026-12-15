@@ -14,7 +14,6 @@ These native Isaac Sim recordings use the 4 kg CAD-scaled PhysX chassis with pas
 | [Imitation network flip-up](videos/imitation-flip.mp4) | Same start. The neural network drives both gimbals in closed loop and reaches vertical in 0.91 s. |
 | [Contact-reward RL flip-up](videos/contact-rl-flip.mp4) | Actuator-limited specialist, held-out seed 41. Across three held-out runs it reaches vertical 3/3 times and meets both force thresholds for 43.9% of the transition. |
 | [Eight-second stationary wall hold](videos/stationary-wall-hold.mp4) | Starts upright at 1.962 m with motors at trim. Maximum height drift is 0.82 mm. The onscreen clock shows simulated time. |
-| [3 m floor navigation](videos/floor-3m.mp4) | Drives forward and brakes near the goal. |
 | [PPO drive to the wall](videos/drive-to-wall.mp4) | Final PPO policy on the 2.63 kg robot, from 1.29, 0.99 and 0.67 m away. Both front wheels reached the wall in 100 of 100 starts. Simulated in Isaac Lab, then played back in Isaac Sim at quarter speed. Each clip ends just after contact. The policy does not complete the flip from here yet, and most runs crash after contact. |
 | [1.30 m wall climb](videos/wall-climb.mp4) | Climbs from 0.712 m to 1.293 m and passes the settling check. |
 
