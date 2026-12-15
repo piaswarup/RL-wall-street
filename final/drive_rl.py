@@ -60,6 +60,7 @@ with launch_simulation(cfg, args):
     for model in ("actor", "critic"):
         for key in ("stochastic", "init_noise_std", "noise_std_type", "state_dependent_std"):
             train_cfg[model].pop(key, None)
+    args.output.mkdir(parents=True, exist_ok=True)  # make the output folder before saving into it
     runner = OnPolicyRunner(wrapped, train_cfg, log_dir=str(args.output), device=ppo.device)
     actor = runner.alg.get_policy()  # the network that controls the robot
     actor.update_normalization({"policy": x})  # learn the usual range of each sensor so they're on a similar scale
