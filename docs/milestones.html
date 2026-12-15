@@ -69,7 +69,7 @@
 <tr><td>Fine-tuned on contact forces</td><td>3 of 3</td><td>44%</td><td>1.43 s</td></tr>
 </table>
 </div>
-<img class="full" src="assets/contact_force_flip.png" alt="Three stacked plots over 1.5 seconds comparing the copied controller and the fine-tuned policy during a flip. Top: pitch rises to 90 degrees, in 0.9 s for the copied controller and 1.5 s for the fine-tuned policy. Middle: force on the rear wheels from the floor stays above 5 N for most of the fine-tuned flip but drops to zero repeatedly after 0.7 s for the copied controller. Bottom: force on the front wheels from the wall is spiky for both, but the fine-tuned policy holds it above 10 N from about 1.1 s to the end.">
+<img class="full" src="assets/contact_force_flip.png" alt="Plot of pitch over 1.5 seconds comparing the supervised network and the contact-force policy during a flip. Pitch rises to 90 degrees in 0.9 s for the supervised network and 1.5 s for the contact-force policy.">
 <p class="caption">The fine-tuned policy flips more slowly, but keeps the wheels pressed on the floor and wall for more of the flip.</p>
 
 <p>For the flip reward in Isaac Lab, we added a reward for landing the rear wheels on the wall and a penalty for tipping back past vertical. Results from robots starting on the floor:</p>
