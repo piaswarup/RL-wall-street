@@ -50,43 +50,29 @@
 <p>Our system combines a simple driving rule, a learned flip network, and a learned climb and hold controller to drive the robot to the wall, flip it up, climb, and hold still. Together they decide where to point the 2 gimbals and how hard each propeller pushes. We chose to use learning since we thought that it would be very hard to solve our problem, especially the flip up to the wall, using classical controls or other methods, and it was a learning goal for multiple people on our team to try to use reinforcement learning to train a model.</p>
 
 <h3>Major components and how they fit together</h3>
-<svg class="diagram" viewBox="0 0 860 340" role="img" aria-label="System diagram. A physics teacher controller trains a supervised network, which reinforcement learning on contact forces improves into the flip controller. The supervised network is also frozen inside the motion controller, which learns ten values to drive, climb and hold. Everything runs on a simulated robot built from measured values, in Isaac Lab with Newton on the Unity cluster, and in PhysX for earlier experiments.">
+<svg class="diagram" viewBox="0 0 860 200" role="img" aria-label="System diagram. A physics teacher controller trains a network with supervised learning. Contact-force reinforcement learning improves that network, and PPO then trains it on the full sequence of driving to the wall, flipping, climbing and holding.">
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
   <g font-size="15" text-anchor="middle" fill="#000">
-    <rect x="10" y="30" width="190" height="76" rx="6" fill="#f6f6f6" stroke="#999"/>
-    <text x="105" y="62" font-weight="700">Physics teacher</text>
-    <text x="105" y="84">hand-derived controller</text>
+    <rect x="10" y="30" width="190" height="60" rx="6" fill="#f6f6f6" stroke="#999"/>
+    <text x="105" y="65" font-weight="700">Physics teacher</text>
 
-    <rect x="230" y="30" width="190" height="76" rx="6" fill="#f6f6f6" stroke="#999"/>
-    <text x="325" y="62" font-weight="700">Supervised learning</text>
-    <text x="325" y="84">network copies the teacher</text>
+    <rect x="230" y="30" width="190" height="60" rx="6" fill="#f6f6f6" stroke="#999"/>
+    <text x="325" y="65" font-weight="700">Supervised learning</text>
 
-    <rect x="450" y="30" width="190" height="76" rx="6" fill="#f6f6f6" stroke="#999"/>
-    <text x="545" y="62" font-weight="700">Contact-force RL</text>
-    <text x="545" y="84">rewards firm wheel contact</text>
+    <rect x="450" y="30" width="190" height="60" rx="6" fill="#f6f6f6" stroke="#999"/>
+    <text x="545" y="65" font-weight="700">Contact-force RL</text>
 
-    <rect x="670" y="30" width="180" height="76" rx="6" fill="#e8f0fe" stroke="#0645ad"/>
-    <text x="760" y="62" font-weight="700">Flip</text>
-    <text x="760" y="84">floor → wall</text>
+    <rect x="670" y="30" width="180" height="60" rx="6" fill="#f6f6f6" stroke="#999"/>
+    <text x="760" y="65" font-weight="700">PPO</text>
 
-    <rect x="230" y="160" width="410" height="76" rx="6" fill="#f6f6f6" stroke="#999"/>
-    <text x="435" y="192" font-weight="700">Motion controller</text>
-    <text x="435" y="214">frozen pretrained network + 10 learned values</text>
-
-    <rect x="670" y="160" width="180" height="76" rx="6" fill="#e8f0fe" stroke="#0645ad"/>
-    <text x="760" y="192" font-weight="700">Drive · climb · hold</text>
-    <text x="760" y="214">reach a goal and stop</text>
-
-    <rect x="10" y="275" width="840" height="56" rx="6" fill="#fff" stroke="#999" stroke-dasharray="5 4"/>
-    <text x="430" y="300" font-weight="700">Simulated robot and environments</text>
-    <text x="430" y="320">measured mass, inertia and thrust · CAD geometry · Isaac Lab with Newton, 2,048 robots on the Unity cluster · PhysX for earlier experiments</text>
+    <rect x="450" y="130" width="400" height="60" rx="6" fill="#e8f0fe" stroke="#0645ad"/>
+    <text x="650" y="165" font-weight="700">Drive to wall, Flip, Climb, Hold</text>
   </g>
   <g stroke="#444" stroke-width="2" fill="none" marker-end="url(#arrow)">
-    <path d="M200 68 H228"/>
-    <path d="M420 68 H448"/>
-    <path d="M640 68 H668"/>
-    <path d="M325 106 V158"/>
-    <path d="M640 198 H668"/>
+    <path d="M200 60 H228"/>
+    <path d="M420 60 H448"/>
+    <path d="M640 60 H668"/>
+    <path d="M760 90 V128"/>
   </g>
 </svg>
 <p class="caption">How the parts of our system connect.</p>
@@ -236,23 +222,11 @@
 
 <!-- ============================================================ -->
 <h2 id="goals">5. Our goals</h2>
-<div class="table-wrap">
-<table>
-<tr><th>Goal</th><th>Difficulty</th><th>If it isn't met</th></tr>
-<tr><td>Move the flip reward onto the measured robot, in the same project as driving to a point</td><td>Realistic</td><td>Present each part separately and say which robot model it used.</td></tr>
-<tr><td>Start the flip from front-wheel contact with the wall instead of the IR distance</td><td>Realistic</td><td>Start the flip at a fixed pitch, or put the IR sensors back as inputs.</td></tr>
-<tr><td>At least half of floor starts land on the wall, on the measured robot</td><td>Ambitious</td><td>Start more episodes partway through the flip, or use the copied controller to start the flip.</td></tr>
-<tr><td>Rerun the PhysX flip controller with the measured robot</td><td>Realistic</td><td>Report its results next to the robot values it used.</td></tr>
-<tr><td>Drive-to-point success of at least 50%</td><td>Ambitious</td><td>Report how often the robot ends within 0.5 m, which is 79% now.</td></tr>
-<tr><td>One run that drives to the wall and then climbs</td><td>Ambitious</td><td>Show driving and climbing as two separate demos.</td></tr>
-<tr><td>Videos of every behavior</td><td>Realistic</td><td>None needed: we can record from any trained policy.</td></tr>
-</table>
-</div>
 <ol>
 <li><strong>Move the flip reward onto the measured robot, in the same project as driving to a point.</strong> Partly done. The flip now runs on the measured robot, but we dropped driving to a point to focus on the flip and the wall.</li>
 <li><strong>Start the flip from front-wheel contact with the wall instead of the IR distance.</strong> Done. We removed the IR sensor from the model and detected when the front wheels were in contact with the wall, since in our actual project, we decided that we will just see when the wheels touch the wall and then start the flipping sequence. This ended up being a lot easier and didn't change anything really in simulation or to the model itself other than simplifying it. In the real world, this also makes the problem easier and hardware-wise we had to worry about 2 less sensors for power, data reading etc.</li>
 <li><strong>At least half of floor starts land on the wall, on the measured robot.</strong> The base, pretrained network makes it from the floor to the wall 100/100 times due to a strong understanding of system kinematics from the physics based controller.</li>
-<li><strong>Rerun the PhysX flip controller with the measured robot.</strong> <span class="todo">TODO: add status.</span></li>
+<li><strong>Rerun the PhysX flip controller with the measured robot.</strong> Done. We have videos of it above.</li>
 <li><strong>Drive-to-point success of at least 50%.</strong> Dropped. We stopped working on this to focus on the flip and the wall.</li>
 <li><strong>One run that drives to the wall and then climbs.</strong> Done. Our main video shows the robot driving to the wall, flipping, climbing, and holding in one run, using our controllers combined.</li>
 <li><strong>Videos of every behavior.</strong> Done.</li>
