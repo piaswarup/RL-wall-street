@@ -1,9 +1,6 @@
 # RL for Wall Climbing Robot
 
-[![RL flip-up in Isaac Sim](submission/videos/contact-rl-flip.gif)](submission/README.md)
-
-**[Read the final report on our project website](https://piaswarup.github.io/RL-wall-street/final.html)** · [Submission videos](submission/README.md)
-
+**[Read the final report on our project website](https://piaswarup.github.io/RL-wall-street/final.html)**
 
 Training a neural-network controller in simulation (NVIDIA Isaac Sim + Isaac Lab, PPO via RSL-RL) for a thrust-vectoring robot that can drive on the floor and flip itself onto a wall. Inspired by Disney Research / ETH Zurich's Vertigo robot.
 
@@ -15,7 +12,7 @@ Team: Trevor McDonald, Pia Swarup, Aditi Lagisetty, Premkumar Sethumadhavan
 
 ## Final code
 
-Everything needed to run is within the [`final/`](final/) folder of the repo. The rest of the repo holds all of our earlier experiments as we were trying to get a working model.
+Everything needed to run is within the [`final/`](final/) folder of the repo.
 
 Our final code is in the `final` folder, and it is split up by each stage of training. The first stage is `pretrain.py`. It has our physics based controller, the code that creates essentially an answer key, and the neural network that learns from it. The second stage is `contact_rl.py`, which loads that pretrained network and improves it using contact forces. The last stage is `drive_rl.py`, which copies our flip network into a larger network and then uses PPO to train it on the whole sequence of driving to the wall, flipping, climbing, and holding. Each stage saves its own version of the model, so we can always go back and compare a new model to the one before it.
 
@@ -65,17 +62,3 @@ OUT=<your results folder> VENV=<your Isaac Lab environment> sbatch run.sbatch
 ```
 
 To run each stage manually, look at the commands in `run.sbatch`.
-
-## Earlier experiments
-
-### Supervised gimbal pretraining
-
-The [supervised learning experiment](pretraining/README.md) trains the rear and front gimbal commands for the 4 kg chassis-matched controller. It runs independently of the Isaac Lab task.
-
-### Contact-force reinforcement learning
-
-The [contact RL experiment](contact_rl/README.md) targets 5 N on the floor and 10 N on the wall during the chassis-matched flip-up. It includes separate supervised and actuator-limited RL checkpoints.
-
-### Goal-conditioned navigation and wall holds
-
-The [navigation experiments](goal_rl/README.md) include signed floor travel, absolute wall height commands and examples of holding the robot at its starting height on the wall.
