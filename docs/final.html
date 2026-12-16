@@ -76,19 +76,11 @@
 </svg>
 <p class="caption">How the parts of our system connect.</p>
 
-<ol>
-<li><strong>Simulated robot:</strong> We created a URDF model of our robot. We weighed the parts, measured the thrust, and took the general shape from our CAD. The measured robot weighs 2.63 kg, and each propeller can push with 25.2 N. Together they push with about twice the robot's weight, which gives it enough force to climb.</li>
-<li><strong>Simulation:</strong> This is where the robot practices. We use Isaac Lab with the Newton physics engine, which runs thousands of robots at once on the Unity cluster, since our controller needs a lot of practice. It also measures the force on each wheel, which helps us see whether the robot is really pressed against the floor and the wall. We used a second physics engine, PhysX, for our earlier experiments.</li>
-<li><strong>The Policy:</strong> The policy is the neural network that controls the robot. It takes in the robot's tilt, how fast it is rotating, its acceleration, its last commands, and whether it should be climbing or holding. It then decides where to point the propellers and how hard to push. Our first flip network was simpler: the thrust stayed fixed and it only controlled the angles.</li>
-<li><strong>Reward:</strong> The reward is the score that teaches the policy. It turns what we want into a number. The robot scores by getting closer to the wall, tilting up during the flip, and bringing its back wheels onto the wall. Once it is up, it scores by keeping all four wheels on the wall, pointing straight up, and staying still at its hold height. It loses points for wobbling, jerky commands, using a lot of thrust, and crashing.</li>
-<li><strong>The training methods:</strong>
-<ol type="a">
-<li>Supervised learning teaches a network by example. Our flip network first learned to copy a controller we designed by hand using physics equations.</li>
-<li>Policy search makes small random changes to a controller, tests each version, and keeps the best. We used it to try to improve the flip network, and only kept the new version if it beat the original on new starting positions. The improved network is the one we used in our full demo.</li>
-<li>PPO is a reinforcement learning method. Thousands of robots try different actions, and the ones that score well become more likely. Our PPO policy starts by copying the flip network, then practices the full sequence of driving to the wall, flipping, climbing, and holding.</li>
-</ol></li>
-<li><strong>Sanity Tests:</strong> Basic tests to make sure the physics and rewards make sense. For example, if the propellers stop while the robot is on the wall, it should fall.</li>
-</ol>
+<p>Our model, very simply put, is a multi layer perceptron. It is the simplest architecture of a neural network, it takes in an input state and outputs actions based on that state. For our purposes, we have two slightly different versions of the same neural network. You’ll see as we break down how we trained our final model, that we have a pretraining and post training phase. When doing our pretraining phase our model takes in 5 inputs and has 2 outputs which we will more deeply explain with an image. And for the posttraining phase we increase both the number of inputs to 9 and the number of outputs to 4. The images below are a simplified version of what the policy looks like, in reality it has more hidden layers.</p>
+<img class="full" src="assets/pretraining-network.png" alt="Pretraining network: 5 inputs (theta, omega, rear gimbal angle, front gimbal angle, first step) through two hidden layers to 2 outputs (rear and front gimbal angle)">
+<p class="caption">Pretraining Network</p>
+<img class="full" src="assets/posttraining-network.png" alt="Posttraining network: 9 inputs (X and Y distance to goal, X and Y velocity, theta, omega, total distance error, rear and front gimbal angle) through two hidden layers to 4 outputs (rear and front gimbal angle and thrust)">
+<p class="caption">Postraining Network</p>
 
 <h3>Videos</h3>
 <div class="gallery">
@@ -114,13 +106,6 @@
 
 <!-- ============================================================ -->
 <h2 id="architecture">3. System architecture</h2>
-
-<h3>What is our model</h3>
-<p>Our model, very simply put, is a multi layer perceptron. It is the simplest architecture of a neural network, it takes in an input state and outputs actions based on that state. For our purposes, we have two slightly different versions of the same neural network. You’ll see as we break down how we trained our final model, that we have a pretraining and post training phase. When doing our pretraining phase our model takes in 5 inputs and has 2 outputs which we will more deeply explain with an image. And for the posttraining phase we increase both the number of inputs to 9 and the number of outputs to 4. The images below are a simplified version of what the policy looks like, in reality it has more hidden layers.</p>
-<img class="full" src="assets/pretraining-network.png" alt="Pretraining network: 5 inputs (theta, omega, rear gimbal angle, front gimbal angle, first step) through two hidden layers to 2 outputs (rear and front gimbal angle)">
-<p class="caption">Pretraining Network</p>
-<img class="full" src="assets/posttraining-network.png" alt="Posttraining network: 9 inputs (X and Y distance to goal, X and Y velocity, theta, omega, total distance error, rear and front gimbal angle) through two hidden layers to 4 outputs (rear and front gimbal angle and thrust)">
-<p class="caption">Postraining Network</p>
 
 <h3>Final Trained Model Approach</h3>
 
