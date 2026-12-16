@@ -1,4 +1,4 @@
-"""Four simple checks that the flip network loads and runs. No simulator or GPU needed.
+"""Unit tests to check if the flip network loads and runs.
 
 Run from final/:  python physics_tests.py
 """
