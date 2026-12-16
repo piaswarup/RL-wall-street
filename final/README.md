@@ -10,7 +10,7 @@ Everything needed to reproduce the controller is in this folder.
 | `pretrain.py` | Stage 1: a physics-based teacher (PD control with SLSQP, solved on the flip model) labels flip states, and a small MLP learns to copy it |
 | `contact_rl.py` | Stage 2: fine-tunes the MLP on mid-flip starts so both the wall and floor wheels carry at least 5 N |
 | `drive_rl.py` | Stage 3: clones the MLP into the PPO actor, then trains PPO on driving to the wall, flipping, climbing and holding |
-| `physics_tests.py` | Five checks that the simulated robot falls, climbs, slides, rolls and tilts as physics says it should (no trained model) |
+| `physics_tests.py` | Four quick checks that the flip network's weights load and it gives the right kind of output (no simulator or GPU) |
 | `record.py` | Runs the trained networks and saves side-view demo videos plus success counts |
 | `evaluate.py` | Checks the env, then tests each task on 100 robots: `python evaluate.py --run <results folder>` (needs a GPU job) |
 | `run.sbatch` | Runs all three stages on Unity, then `record.py`. Stages that already finished are skipped if you resume with `OUT=<old folder>` |
